@@ -1,0 +1,110 @@
+{
+  "projectType": "saas",
+  "projectName": "Fataplus",
+  "projectDescription": "AI-powered multi-tenant CRM system for digital agencies empowering Malagasy farmers with sustainable AgriTech solutions",
+  "theme": "almond",
+  "primaryColor": "#2E7D32",
+  "lightColor": "#66BB6A",
+  "darkColor": "#1B5E20",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "architecture"
+            ]
+          },
+          {
+            "group": "Platform Features",
+            "pages": [
+              "features/crm-overview",
+              "features/multi-tenant",
+              "features/ai-powered",
+              "features/smart-forms",
+              "features/collaboration"
+            ]
+          },
+          {
+            "group": "Design System",
+            "pages": [
+              "design/figma-integration",
+              "design/components",
+              "design/brand-management"
+            ]
+          },
+          {
+            "group": "Bootcamp",
+            "pages": [
+              "bootcamp/overview",
+              "bootcamp/ux-ui-program",
+              "bootcamp/agri-design-lab"
+            ]
+          },
+          {
+            "group": "AgriTech",
+            "pages": [
+              "agritech/overview",
+              "agritech/smart-irrigation",
+              "agritech/marketplace"
+            ]
+          },
+          {
+            "group": "Deployment",
+            "pages": [
+              "deployment/cloudflare-setup",
+              "deployment/environment-config",
+              "deployment/domains"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "api/overview",
+              "api/authentication"
+            ]
+          },
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api/projects",
+              "api/clients",
+              "api/intake",
+              "api/tenants"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "AI-powered intake forms with Claude integration",
+    "Multi-tenant CRM with project-based organization",
+    "Real-time Figma design synchronization",
+    "UX/UI bootcamp and training platform",
+    "AgriTech solutions for Malagasy farmers",
+    "Cloudflare-based infrastructure (Workers, D1, Pages)",
+    "Smart analytics and insights dashboard",
+    "Collaboration tools for agency partners"
+  ],
+  "publicApiSurface": [
+    "GET /api/projects - List all projects for a tenant",
+    "POST /api/projects - Create new project",
+    "GET /api/clients - List clients",
+    "POST /api/clients - Create client",
+    "POST /api/intake - Submit intake form",
+    "GET /api/tenants - List tenants",
+    "POST /api/tenants - Create tenant",
+    "GET /api/system/mcp - MCP protocol endpoint",
+    "POST /api/system/mcp - MCP tool invocation"
+  ]
+}
