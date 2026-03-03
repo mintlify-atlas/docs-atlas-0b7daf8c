@@ -1,0 +1,135 @@
+---
+title: Introduction to Fataplus
+description: AI-powered multi-tenant CRM system for digital agencies empowering Malagasy farmers with sustainable AgriTech solutions
+---
+
+# Welcome to Fataplus
+
+Fataplus Interopérabilité is a comprehensive CRM platform designed for modern digital agencies. Built on Cloudflare infrastructure with AI integration, it combines powerful project management, intelligent client intake, and specialized AgriTech solutions.
+
+## What is Fataplus?
+
+Fataplus is an interoperable CRM system that serves multiple purposes:
+
+- **AI-powered client management** with intelligent analysis and automated workflows
+- **Multi-tenant architecture** enabling scalable SaaS delivery per project
+- **Design-first approach** with seamless Figma integration and design system management
+- **AgriTech focus** providing specialized solutions for the agricultural sector
+- **Integrated bootcamp** offering UX/UI and Product Design training
+
+The platform is funded by PIC Pole Intégré de Croissance Madagascar and incubated at Zafy Tody Antananarivo.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="AI-powered dashboard" icon="chart-line">
+    Intelligent analytics and insights powered by Claude AI for automated client analysis and smart recommendations
+  </Card>
+  
+  <Card title="Multi-tenant CRM" icon="building">
+    Scalable SaaS architecture with tenant isolation, allowing you to manage multiple clients and projects efficiently
+  </Card>
+  
+  <Card title="Figma integration" icon="pen-nib">
+    Real-time design synchronization, shared component library, and brand management per tenant
+  </Card>
+  
+  <Card title="AgriTech platform" icon="seedling">
+    Specialized applications for the agricultural sector with ROI tracking and farmer-solution marketplace
+  </Card>
+</CardGroup>
+
+## Tech stack
+
+Fataplus is built with modern, edge-first technologies:
+
+| Component | Technology | Deployment |
+|-----------|------------|------------|
+| **Frontend** | Astro + React + Tailwind CSS | Cloudflare Pages |
+| **Backend** | Node.js + Hono + D1 Database | Cloudflare Workers |
+| **AI** | Claude Code API + Custom Models | Cloudflare Workers AI |
+| **Design** | Figma API + Design System | Cloudflare R2 Storage |
+| **Auth** | OAuth2 + Zero Trust | Cloudflare Access |
+
+## Architecture overview
+
+The system consists of three main components:
+
+1. **Frontend (fata.plus)** - Multi-tenant CRM interface built with Astro and React, deployed on Cloudflare Pages
+2. **Backend (bknd.fata.plus)** - RESTful API powered by bknd framework running on Cloudflare Workers
+3. **AI Integration** - Claude Code API for intelligent form analysis, design suggestions, and content generation
+
+<Note>
+Fataplus uses a subdomain-based multi-tenant architecture where each client gets their own subdomain: `[tenant].fata.plus`
+</Note>
+
+## Platform capabilities
+
+### CRM module
+
+- **Intelligent intake forms** that automatically analyze client needs using AI
+- **Project management** organized by tenant and client
+- **Collaborative workflows** with partner agencies
+- **Real-time analytics** with predictive insights
+
+### Design system
+
+- **Figma synchronization** for real-time design updates
+- **Reusable UI components** shared across projects
+- **Brand management** with tenant-specific visual identity
+
+### Bootcamp platform
+
+- **Complete UX/UI training** covering Product Design, No-Code, and AI tools
+- **Practical projects** using real AgriTech case studies
+- **Certification program** validating design competencies
+
+### AgriTech solutions
+
+- **Specialized applications** tailored for the agricultural sector
+- **Analytics and ROI tracking** for farming operations
+- **Marketplace** connecting farmers with sustainable solutions
+
+## Get started
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Get Fataplus running locally in under 5 minutes
+  </Card>
+  
+  <Card title="Architecture" icon="diagram-project" href="/architecture">
+    Learn about the system architecture and tech stack
+  </Card>
+  
+  <Card title="API Reference" icon="code" href="/api/overview">
+    Explore the backend API endpoints and integration
+  </Card>
+  
+  <Card title="Deployment" icon="cloud" href="/deployment/cloudflare-setup">
+    Deploy to Cloudflare Pages and Workers
+  </Card>
+</CardGroup>
+
+## Performance and security
+
+Fataplus is designed for production-grade performance:
+
+- **Core Web Vitals** score above 90
+- **Time to First Byte** under 200ms
+- **99.9% uptime** SLA with Cloudflare infrastructure
+- **Zero Trust security** with Cloudflare Access
+- **Automatic WAF protection** against common threats
+- **Monthly security audits** for compliance
+
+## Community and support
+
+Join the Fataplus community:
+
+- **Website**: [https://fata.plus](https://fata.plus)
+- **Email**: contact@fata.plus
+- **Location**: Antananarivo, Madagascar
+- **Discord**: [Community Server](https://discord.gg/fataplus)
+
+<Note>
+Made with ❤️ by the Fataplus Team in Madagascar 🇲🇬
+</Note>

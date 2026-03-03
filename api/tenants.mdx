@@ -1,0 +1,334 @@
+---
+title: 'Tenants & MCP API'
+description: 'Multi-tenant management and Model Context Protocol integration'
+---
+
+The Tenants API manages multi-tenant organization and the MCP (Model Context Protocol) endpoints enable AI agent integration with the Fataplus backend.
+
+## List Tenants
+
+<RequestExample>
+```bash cURL
+curl -X GET "https://bknd.fata.plus/api/tenants" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json"
+```
+</RequestExample>
+
+Retrieves all tenants (admin access required).
+
+**Endpoint**: `GET /api/tenants`
+
+### Response
+
+<ResponseField name="data" type="array">
+  Array of tenant objects with isolation and access configuration
+</ResponseField>
+
+<ResponseExample>
+```json Response
+{
+  "data": [
+    {
+      "id": "tenant_main",
+      "name": "Fataplus Main",
+      "subdomain": "main",
+      "clients": ["client_xyz789", "client_abc456"],
+      "created_at": "2026-01-01T00:00:00Z"
+    }
+  ]
+}
+```
+</ResponseExample>
+
+## Create Tenant
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://bknd.fata.plus/api/tenants" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Rice Cooperative Platform",
+    "subdomain": "rice-coop"
+  }'
+```
+</RequestExample>
+
+Creates a new tenant organization with isolated data access.
+
+**Endpoint**: `POST /api/tenants`
+
+### Request Body
+
+<ParamField body="name" type="string" required>
+  Tenant organization name
+</ParamField>
+
+<ParamField body="subdomain" type="string" required>
+  Unique subdomain for tenant access (e.g., `rice-coop.fata.plus`)
+</ParamField>
+
+### Response
+
+<ResponseField name="data" type="object">
+  The created tenant object
+</ResponseField>
+
+---
+
+## MCP Protocol Endpoints
+
+The Model Context Protocol (MCP) enables AI agents to interact with the Fataplus backend. These endpoints implement the MCP JSON-RPC 2.0 specification.
+
+### MCP Initialization
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://bknd.fata.plus/api/system/mcp" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "initialize",
+    "params": {
+      "protocolVersion": "2025-06-18",
+      "capabilities": {},
+      "clientInfo": {
+        "name": "client",
+        "version": "1.0.0"
+      }
+    }
+  }'
+```
+</RequestExample>
+
+Initializes an MCP session with the backend.
+
+**Endpoint**: `POST /api/system/mcp`
+
+### Request Body
+
+<ParamField body="jsonrpc" type="string" required>
+  JSON-RPC version: `"2.0"`
+</ParamField>
+
+<ParamField body="id" type="number" required>
+  Request identifier
+</ParamField>
+
+<ParamField body="method" type="string" required>
+  MCP method: `"initialize"`
+</ParamField>
+
+<ParamField body="params" type="object" required>
+  Initialization parameters
+  
+  <Expandable title="Properties">
+    <ParamField body="params.protocolVersion" type="string" required>
+      MCP protocol version: `"2025-06-18"`
+    </ParamField>
+    
+    <ParamField body="params.capabilities" type="object">
+      Client capabilities
+    </ParamField>
+    
+    <ParamField body="params.clientInfo" type="object" required>
+      Client name and version
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Response
+
+<ResponseField name="jsonrpc" type="string">
+  JSON-RPC version: `"2.0"`
+</ResponseField>
+
+<ResponseField name="id" type="number">
+  Matching request ID
+</ResponseField>
+
+<ResponseField name="result" type="object">
+  Initialization result
+  
+  <Expandable title="Result Fields">
+    <ResponseField name="result.protocolVersion" type="string">
+      Server protocol version: `"2025-06-18"`
+    </ResponseField>
+    
+    <ResponseField name="result.capabilities" type="object">
+      Server capabilities including `tools`, `resources`, `logging`, `completions`
+    </ResponseField>
+    
+    <ResponseField name="result.serverInfo" type="object">
+      Server name (`"bknd"`) and version (`"0.19.0"`)
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseExample>
+```json Response
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {
+      "tools": {},
+      "resources": {},
+      "logging": {},
+      "completions": {}
+    },
+    "serverInfo": {
+      "name": "bknd",
+      "version": "0.19.0"
+    }
+  }
+}
+```
+</ResponseExample>
+
+### List MCP Tools
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://bknd.fata.plus/api/system/mcp" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "tools/list",
+    "params": {}
+  }'
+```
+</RequestExample>
+
+Retrieves available MCP tools for AI agent interaction.
+
+**Endpoint**: `POST /api/system/mcp`
+
+### Request Body
+
+<ParamField body="jsonrpc" type="string" required>
+  JSON-RPC version: `"2.0"`
+</ParamField>
+
+<ParamField body="id" type="number" required>
+  Request identifier
+</ParamField>
+
+<ParamField body="method" type="string" required>
+  MCP method: `"tools/list"`
+</ParamField>
+
+<ParamField body="params" type="object">
+  Empty object or tool filters
+</ParamField>
+
+### Response
+
+<ResponseField name="result" type="object">
+  Tools list result
+  
+  <Expandable title="Result Fields">
+    <ResponseField name="result.tools" type="array">
+      Array of available tools
+      
+      <Expandable title="Tool Object">
+        <ResponseField name="name" type="string">
+          Tool name (e.g., `"system_info"`, `"data_entity_read_many"`)
+        </ResponseField>
+        
+        <ResponseField name="description" type="string">
+          Tool description
+        </ResponseField>
+        
+        <ResponseField name="inputSchema" type="object">
+          JSON Schema for tool input parameters
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseExample>
+```json Response
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "tools": [
+      {
+        "name": "system_info",
+        "description": "Get system information",
+        "inputSchema": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "data_entity_read_many",
+        "description": "Read multiple entities from database",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "entity": {
+              "type": "string"
+            },
+            "filter": {
+              "type": "object"
+            }
+          },
+          "required": ["entity"]
+        }
+      }
+    ]
+  }
+}
+```
+</ResponseExample>
+
+## MCP Implementation Details
+
+The MCP endpoints are implemented in `/src/index.ts:28-121` with the following features:
+
+- **Protocol Version**: `2025-06-18`
+- **JSON-RPC 2.0**: Compliant with JSON-RPC specification
+- **CORS Enabled**: Cross-origin requests allowed for AI agent access
+- **Available Tools**:
+  - `system_info`: Get backend system information
+  - `data_entity_read_many`: Query database entities (projects, clients, etc.)
+
+## Multi-Tenant Data Isolation
+
+Fataplus ensures strict data isolation:
+
+- Each tenant has isolated database access
+- Subdomain routing: `[tenant].fata.plus`
+- Client data is scoped to their tenant
+- Admin users can access cross-tenant for management
+- Session-based authentication with D1 database storage
+
+## Error Handling
+
+MCP endpoints return JSON-RPC 2.0 error responses:
+
+<ResponseExample>
+```json Error Response
+{
+  "jsonrpc": "2.0",
+  "error": {
+    "code": -32700,
+    "message": "Parse error"
+  }
+}
+```
+</ResponseExample>
+
+### Error Codes
+
+- `-32700`: Parse error (invalid JSON)
+- `-32600`: Invalid request
+- `-32601`: Method not found
+- `-32602`: Invalid params
+- `-32603`: Internal error

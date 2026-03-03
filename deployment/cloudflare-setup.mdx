@@ -1,0 +1,321 @@
+---
+title: Cloudflare Deployment
+description: Deploy Fataplus on Cloudflare infrastructure with Pages, Workers, and D1 database
+---
+
+# Cloudflare Deployment
+
+Fataplus is deployed entirely on Cloudflare infrastructure, utilizing Pages for the frontend, Workers for the backend API, and D1 for database storage.
+
+## Prerequisites
+
+Before deploying, ensure you have:
+
+- Node.js 18.0.0 or higher
+- A Cloudflare account
+- Wrangler CLI (Cloudflare's deployment tool)
+- Access to the fata.plus domain on Cloudflare
+
+## Wrangler Setup
+
+<Steps>
+  <Step title="Install Wrangler globally">
+    ```bash
+    npm install -g wrangler
+    ```
+  </Step>
+
+  <Step title="Authenticate with Cloudflare">
+    ```bash
+    wrangler auth login
+    ```
+    This will open a browser window for authentication.
+  </Step>
+
+  <Step title="Verify authentication">
+    ```bash
+    wrangler whoami
+    ```
+    You should see your Cloudflare account details.
+  </Step>
+</Steps>
+
+## D1 Database Setup
+
+Fataplus uses Cloudflare D1 (SQLite at the edge) for data storage.
+
+<Steps>
+  <Step title="Create D1 database">
+    For the frontend/website:
+    ```bash
+    wrangler d1 create fataplus-website-db
+    ```
+
+    The output will include a `database_id`. Copy this for your wrangler configuration.
+  </Step>
+
+  <Step title="Update wrangler.toml with database ID">
+    Add the database binding to your `wrangler.toml`:
+    ```toml
+    [[d1_databases]]
+    binding = "DB"
+    database_name = "fataplus-website-db"
+    database_id = "your-database-id-here"
+    ```
+  </Step>
+
+  <Step title="Run migrations locally">
+    ```bash
+    # For SonicJS-based frontend
+    npm run db:migrate:local
+    ```
+  </Step>
+
+  <Step title="Run migrations in production">
+    ```bash
+    npm run db:migrate
+    ```
+  </Step>
+</Steps>
+
+<Note>
+  The current production database ID is `20b1fb8c-3e08-4e91-9083-53558750107d`
+</Note>
+
+## R2 Storage Setup (Optional)
+
+For media storage, Fataplus uses Cloudflare R2:
+
+```bash
+# Create R2 bucket for media
+wrangler r2 bucket create fataplus-website-media
+```
+
+Add to your `wrangler.toml`:
+```toml
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "fataplus-website-media"
+```
+
+## Frontend Deployment (Cloudflare Pages)
+
+The frontend applications are deployed using Cloudflare Pages.
+
+<Steps>
+  <Step title="Navigate to frontend directory">
+    ```bash
+    cd frontend/fataplus-website
+    ```
+  </Step>
+
+  <Step title="Install dependencies">
+    ```bash
+    npm install
+    ```
+  </Step>
+
+  <Step title="Build the application">
+    ```bash
+    npm run build
+    ```
+  </Step>
+
+  <Step title="Deploy to Cloudflare Pages">
+    ```bash
+    npm run deploy
+    ```
+    Or use Wrangler directly:
+    ```bash
+    wrangler pages deploy
+    ```
+  </Step>
+</Steps>
+
+<Warning>
+  Ensure all environment variables are set before deploying. See the [Environment Configuration](/deployment/environment-config) page.
+</Warning>
+
+## Backend Deployment (Cloudflare Workers)
+
+The backend API runs on Cloudflare Workers at `bknd.fata.plus`.
+
+<Steps>
+  <Step title="Navigate to backend directory">
+    ```bash
+    cd backend-integration/fataplus-bknd-backend
+    ```
+  </Step>
+
+  <Step title="Install dependencies">
+    ```bash
+    npm install
+    ```
+  </Step>
+
+  <Step title="Generate types">
+    ```bash
+    npm run typegen
+    ```
+  </Step>
+
+  <Step title="Deploy to Cloudflare Workers">
+    ```bash
+    npm run deploy
+    ```
+    Or use Wrangler directly:
+    ```bash
+    wrangler deploy
+    ```
+  </Step>
+</Steps>
+
+### Backend Configuration
+
+The backend uses `wrangler.json` for configuration:
+
+<CodeGroup>
+```json wrangler.json
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fataplus-bknd-backend",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-08-03",
+  "account_id": "your-account-id",
+  "routes": [
+    {"pattern": "bknd.fata.plus/*", "zone_name": "fata.plus"}
+  ],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "minify": true,
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fataplus-website-db",
+      "database_id": "20b1fb8c-3e08-4e91-9083-53558750107d"
+    }
+  ]
+}
+```
+
+```toml wrangler.toml (Frontend)
+name = "my-sonicjs-app"
+main = "src/index.ts"
+compatibility_date = "2024-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fataplus-website-db"
+database_id = "20b1fb8c-3e08-4e91-9083-53558750107d"
+migrations_dir = "./node_modules/@sonicjs-cms/core/migrations"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "fataplus-website-media"
+
+[vars]
+ENVIRONMENT = "development"
+
+[env.production]
+name = "my-sonicjs-app-production"
+vars = { ENVIRONMENT = "production" }
+
+[observability]
+enabled = true
+```
+</CodeGroup>
+
+## Development Workflow
+
+<Steps>
+  <Step title="Local development">
+    ```bash
+    # Frontend
+    cd frontend/fataplus-website
+    npm run dev
+
+    # Backend
+    cd backend-integration/fataplus-bknd-backend
+    npm run dev
+    ```
+  </Step>
+
+  <Step title="Access local services">
+    - Frontend: `http://localhost:8787`
+    - Backend Admin: `http://localhost:8787/admin`
+  </Step>
+
+  <Step title="Type checking">
+    ```bash
+    npm run type-check
+    ```
+  </Step>
+</Steps>
+
+## Deployment URLs
+
+After successful deployment:
+
+- **Production Worker**: `https://fataplus-bknd-backend.fenohery.workers.dev`
+- **Admin Interface**: `https://fataplus-bknd-backend.fenohery.workers.dev/admin`
+- **Custom Domain** (when configured): `https://bknd.fata.plus`
+
+## Verifying Deployment
+
+<Steps>
+  <Step title="Check Worker status">
+    ```bash
+    curl -I https://fataplus-bknd-backend.fenohery.workers.dev
+    ```
+  </Step>
+
+  <Step title="Test admin interface">
+    ```bash
+    curl -I https://fataplus-bknd-backend.fenohery.workers.dev/admin
+    ```
+  </Step>
+
+  <Step title="View logs">
+    ```bash
+    wrangler tail
+    ```
+  </Step>
+</Steps>
+
+<Note>
+  Cloudflare Workers typically deploy globally within 30 seconds. D1 database changes may take a few minutes to propagate.
+</Note>
+
+## Troubleshooting
+
+### Worker not accessible
+
+1. Verify your account ID in `wrangler.json` matches your Cloudflare account
+2. Check that routes are correctly configured
+3. Ensure the domain is managed by Cloudflare
+
+### Database connection errors
+
+1. Verify the database ID is correct in your wrangler configuration
+2. Run migrations: `npm run db:migrate`
+3. Check D1 database exists: `wrangler d1 list`
+
+### Build failures
+
+1. Clear node_modules and reinstall: `rm -rf node_modules && npm install`
+2. Update Wrangler: `npm install -g wrangler@latest`
+3. Check TypeScript types: `npm run typegen`
+
+## Next Steps
+
+- Configure [environment variables](/deployment/environment-config)
+- Set up [custom domains](/deployment/domains)
+- Review [monitoring and observability](/monitoring/overview) (when available)

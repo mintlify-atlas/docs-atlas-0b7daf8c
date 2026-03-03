@@ -1,0 +1,262 @@
+---
+title: CRM System Overview
+description: Complete project management and client relationship platform for digital agencies
+---
+
+## What is Fataplus CRM?
+
+Fataplus CRM is a comprehensive customer relationship management system designed specifically for digital agencies serving agricultural clients in Madagascar. The platform combines project management, client collaboration, and AI-powered insights into a unified experience.
+
+<CardGroup cols={2}>
+  <Card title="Project Management" icon="folder-open">
+    Organize and track all client projects from intake to delivery
+  </Card>
+  <Card title="Client Dashboard" icon="chart-line">
+    Real-time analytics and project insights for informed decisions
+  </Card>
+  <Card title="Document Management" icon="file">
+    Centralized storage for PRDs, TDRs, contracts, and deliverables
+  </Card>
+  <Card title="Team Collaboration" icon="users">
+    Seamless communication between agency and partner organizations
+  </Card>
+</CardGroup>
+
+## Core Features
+
+### Dashboard and Analytics
+
+Your CRM dashboard provides a comprehensive overview of all active projects and client relationships.
+
+<Tabs>
+  <Tab title="Project Overview">
+    **Active Projects Display**
+    - Real-time project status tracking (Intake, Planning, In Progress, Review, Completed)
+    - Progress percentage calculations
+    - Upcoming milestones and deadlines
+    - Recent document uploads
+
+    **Quick Stats**
+    - Total active projects
+    - Projects by status
+    - Completion rate
+    - Average project duration
+  </Tab>
+  <Tab title="Client Insights">
+    **Client Management**
+    - Company profiles with industry classification
+    - Contact history and communication log
+    - Project portfolio per client
+    - Budget and timeline tracking
+
+    **Activity Feed**
+    - Recent client interactions
+    - Document submissions
+    - Status changes
+    - Team notifications
+  </Tab>
+</Tabs>
+
+### Project Lifecycle Management
+
+Every project flows through a structured lifecycle with automated tracking.
+
+<Steps>
+  <Step title="Intake">
+    Client submits detailed project requirements through the smart intake form. The system automatically:
+    - Generates unique project ID (format: FP-YYYY-XXXXXXXXX)
+    - Creates client account if new
+    - Assigns project manager
+    - Stores submission in project database
+  </Step>
+  <Step title="Planning">
+    Project managers review requirements and create planning documents:
+    - Automated PRD generation from intake data
+    - Technical specification drafting
+    - Timeline and milestone definition
+    - Resource allocation
+  </Step>
+  <Step title="In Progress">
+    Active development and design phase with tracking:
+    - Milestone completion monitoring
+    - Document version control
+    - Client communication threads
+    - Progress percentage updates
+  </Step>
+  <Step title="Review">
+    Quality assurance and client approval:
+    - Deliverable review workflows
+    - Client feedback collection
+    - Revision management
+    - Final approval tracking
+  </Step>
+  <Step title="Completed">
+    Project closure and archival:
+    - Final deliverable package
+    - Project summary documentation
+    - Client satisfaction survey
+    - Lessons learned capture
+  </Step>
+</Steps>
+
+## Project Organization
+
+### Collections and Data Structure
+
+The CRM uses Payload CMS with a PostgreSQL backend for structured data management.
+
+#### Users Collection
+```typescript
+interface User {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  company: string;
+  role: 'client' | 'project-manager' | 'admin';
+  createdAt: Date;
+  updatedAt: Date;
+}
+```
+
+#### Projects Collection
+```typescript
+interface Project {
+  id: string;              // FP-YYYY-XXXXXXXXX
+  projectName: string;
+  status: 'intake' | 'planning' | 'in-progress' | 'review' | 'completed';
+  clientId: number;
+  projectManagerId: number;
+  description: string;
+  budget: string;
+  timeline: string;
+  startDate: Date;
+  expectedDelivery: Date;
+  createdAt: Date;
+}
+```
+
+<Note>
+All project data is automatically timestamped and tracked for complete audit trails.
+</Note>
+
+### Document Management
+
+Organize all project-related documents with version control and access permissions.
+
+**Document Types**
+- **PRD** (Product Requirements Document): Auto-generated from intake form
+- **TDR** (Technical Design Requirements): Architecture and specifications
+- **Contracts**: Client agreements and terms
+- **Deliverables**: Final project outputs
+- **Communication**: Client correspondence and notes
+
+**Features**
+- Version history tracking (v1.0, v1.1, etc.)
+- Access level control (client, internal, admin)
+- Automated file organization by project
+- Search and filter capabilities
+- Download tracking
+
+### Client Communication
+
+Built-in messaging system for project-specific conversations.
+
+```typescript
+interface Message {
+  id: number;
+  projectId: string;
+  senderId: number;
+  content: string;
+  fileAttachments: string[];
+  isInternal: boolean;     // Hide from client if true
+  createdAt: Date;
+}
+```
+
+**Communication Features**
+- Project-specific message threads
+- File attachment support
+- Internal notes (team-only)
+- Email notifications
+- Read/unread status
+
+## Analytics and Reporting
+
+### Built-in Metrics
+
+The CRM automatically tracks key performance indicators.
+
+<Accordion title="Project Metrics">
+  - **Average Project Duration**: Time from intake to completion
+  - **Status Distribution**: Percentage of projects in each phase
+  - **Completion Rate**: Successfully delivered projects
+  - **Client Satisfaction**: Post-project survey scores
+  - **Budget Adherence**: Actual vs. estimated costs
+</Accordion>
+
+<Accordion title="Client Metrics">
+  - **Client Retention**: Repeat client percentage
+  - **Project Volume**: Projects per client
+  - **Industry Breakdown**: Client distribution by sector
+  - **Response Time**: Average time to client inquiries
+  - **Referral Rate**: New clients from existing clients
+</Accordion>
+
+<Accordion title="Team Metrics">
+  - **Project Load**: Active projects per manager
+  - **Completion Velocity**: Projects completed per month
+  - **Communication Volume**: Messages per project
+  - **Document Updates**: Changes per project phase
+</Accordion>
+
+### Export and Integration
+
+Access your data through multiple channels.
+
+**API Access**
+```typescript
+// RESTful API endpoints
+GET /api/projects              // List all projects
+GET /api/projects/:id          // Get project details
+POST /api/projects             // Create new project
+PUT /api/projects/:id          // Update project
+GET /api/projects/:id/documents // Get project documents
+```
+
+**Export Formats**
+- CSV exports for spreadsheet analysis
+- PDF reports for client sharing
+- JSON data for integrations
+- Markdown documentation
+
+## Best Practices
+
+<Tip>
+**Keep Projects Updated**: Regularly update project status and milestones to maintain accurate dashboards and client visibility.
+</Tip>
+
+<Tip>
+**Use Internal Notes**: Mark sensitive team discussions as internal to keep client-facing communications professional.
+</Tip>
+
+<Tip>
+**Document Everything**: Upload all project deliverables to create a complete project archive for future reference.
+</Tip>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Multi-Tenant Architecture" icon="building" href="/features/multi-tenant">
+    Learn how tenant isolation and subdomain routing work
+  </Card>
+  <Card title="Smart Forms" icon="file-lines" href="/features/smart-forms">
+    Explore the AI-powered intake form system
+  </Card>
+  <Card title="Collaboration" icon="handshake" href="/features/collaboration">
+    Discover agency partner sharing and permissions
+  </Card>
+  <Card title="AI Features" icon="brain" href="/features/ai-powered">
+    See how Claude powers intelligent automation
+  </Card>
+</CardGroup>

@@ -1,0 +1,432 @@
+---
+title: Multi-Tenant Architecture
+description: Secure project-based tenant isolation with subdomain routing and data separation
+---
+
+## Architecture Overview
+
+Fataplus uses a sophisticated multi-tenant architecture that isolates client data while enabling seamless collaboration. Each project operates as a logical tenant with dedicated resources and access controls.
+
+<Note>
+Unlike traditional SaaS multi-tenancy where each customer is a tenant, Fataplus uses **project-based tenancy** where each client project becomes its own isolated workspace.
+</Note>
+
+## How Multi-Tenancy Works
+
+### Project-Based Isolation
+
+Each project receives:
+- Unique project ID (e.g., `FP-2025-X7K9M3P1A`)
+- Isolated data storage in PostgreSQL with row-level security
+- Dedicated subdomain access (`[project-id].fata.plus`)
+- Project-specific permissions and roles
+- Separate document storage namespace
+
+<CardGroup cols={2}>
+  <Card title="Data Isolation" icon="lock">
+    Complete separation of project data at the database level
+  </Card>
+  <Card title="Access Control" icon="key">
+    Role-based permissions unique to each project
+  </Card>
+  <Card title="Subdomain Routing" icon="globe">
+    Custom URLs for direct project access
+  </Card>
+  <Card title="Resource Allocation" icon="server">
+    Independent storage and compute resources
+  </Card>
+</CardGroup>
+
+## Subdomain Routing
+
+### Dynamic Subdomain System
+
+Fataplus implements intelligent subdomain routing for seamless access.
+
+<Tabs>
+  <Tab title="Main Domains">
+    **Primary Access Points**
+    
+    ```
+    fata.plus              → Marketing website and agency portfolio
+    fata.pro               → CRM dashboard and project management
+    bknd.fata.plus         → Backend API and services
+    ```
+    
+    **Infrastructure**
+    - Hosted on Cloudflare Pages (frontend)
+    - Cloudflare Workers (backend API)
+    - Astro + React frontend framework
+    - Hono backend framework
+  </Tab>
+  <Tab title="Tenant Subdomains">
+    **Project-Specific Access**
+    
+    ```
+    [project-id].fata.plus  → Client project portal
+    [project-id].fata.pro   → Project management interface
+    ```
+    
+    **Example**
+    ```
+    FP-2025-X7K9M3P1A.fata.plus  → Client view
+    FP-2025-X7K9M3P1A.fata.pro   → Team management view
+    ```
+    
+    <Note>
+    Subdomains are automatically provisioned when a new project is created through the intake form.
+    </Note>
+  </Tab>
+</Tabs>
+
+### Routing Configuration
+
+The system uses Cloudflare's edge routing for performance.
+
+```typescript
+// Backend routing logic (simplified)
+export default {
+  async fetch(request: Request, env: Env) {
+    const url = new URL(request.url);
+    const hostname = url.hostname;
+    
+    // Extract tenant from subdomain
+    const subdomain = hostname.split('.')[0];
+    
+    // Route to appropriate tenant context
+    if (subdomain.startsWith('FP-')) {
+      return handleTenantRequest(request, subdomain, env);
+    }
+    
+    // Route to main application
+    return handleMainRequest(request, env);
+  }
+};
+```
+
+## Data Separation
+
+### Database Architecture
+
+Fataplus uses **shared database with logical separation** for optimal performance and cost.
+
+<Accordion title="Schema Design">
+  **Tenant Identification**
+  
+  Every table includes tenant context:
+  ```sql
+  CREATE TABLE projects (
+    id VARCHAR(50) PRIMARY KEY,  -- Project ID is tenant ID
+    project_name VARCHAR(255),
+    status VARCHAR(50),
+    client_id INTEGER,
+    -- ... other fields
+  );
+  
+  CREATE TABLE documents (
+    id SERIAL PRIMARY KEY,
+    project_id VARCHAR(50) REFERENCES projects(id),
+    title VARCHAR(255),
+    -- ... other fields
+  );
+  
+  CREATE TABLE messages (
+    id SERIAL PRIMARY KEY,
+    project_id VARCHAR(50) REFERENCES projects(id),
+    sender_id INTEGER,
+    -- ... other fields
+  );
+  ```
+  
+  All queries are automatically scoped by `project_id` to ensure isolation.
+</Accordion>
+
+<Accordion title="Row-Level Security">
+  **PostgreSQL RLS Policies**
+  
+  Enforce data access at the database level:
+  ```sql
+  -- Enable RLS on documents table
+  ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
+  
+  -- Policy: Users can only access documents for their projects
+  CREATE POLICY project_documents_access ON documents
+    FOR ALL
+    USING (
+      project_id IN (
+        SELECT id FROM projects
+        WHERE client_id = current_user_id()
+        OR project_manager_id = current_user_id()
+      )
+    );
+  ```
+  
+  <Tip>
+  RLS policies provide defense-in-depth security even if application-level checks fail.
+  </Tip>
+</Accordion>
+
+<Accordion title="File Storage Isolation">
+  **Cloudflare R2 / AWS S3 Structure**
+  
+  ```
+  fataplus-storage/
+  ├── FP-2025-X7K9M3P1A/
+  │   ├── documents/
+  │   │   ├── prd-v1.0.pdf
+  │   │   ├── tdr-v1.0.pdf
+  │   │   └── contract-signed.pdf
+  │   └── attachments/
+  │       └── design-mockup.fig
+  ├── FP-2025-Y8L2N4Q5B/
+  │   └── documents/
+  └── ...
+  ```
+  
+  **Access Control**
+  - Presigned URLs for secure downloads
+  - Time-limited access tokens
+  - IP-based restrictions (optional)
+  - Encryption at rest
+</Accordion>
+
+## Tenant Provisioning
+
+### Automated Project Creation
+
+When a client submits the intake form, the system automatically provisions a new tenant.
+
+<Steps>
+  <Step title="Form Submission">
+    Client completes the smart intake form with project details.
+    
+    ```typescript
+    // POST /api/submit
+    {
+      "projectTitle": "Agritech Mobile App",
+      "companyName": "AgriCorp SARLU",
+      "contactEmail": "contact@agricorp.mg",
+      // ... other fields
+    }
+    ```
+  </Step>
+  <Step title="Tenant Creation">
+    System generates unique project ID and creates tenant.
+    
+    ```typescript
+    const projectId = `FP-${new Date().getFullYear()}-${generateUniqueId()}`;
+    // Result: FP-2025-X7K9M3P1A
+    
+    // Create project record
+    await db.projects.create({
+      id: projectId,
+      projectName: data.projectTitle,
+      status: 'intake',
+      // ...
+    });
+    ```
+  </Step>
+  <Step title="Resource Allocation">
+    - Create database entries with project_id
+    - Initialize file storage bucket
+    - Set up access control policies
+    - Configure subdomain routing
+  </Step>
+  <Step title="User Provisioning">
+    Create or link user accounts:
+    
+    ```typescript
+    // Create client account if new
+    const client = await createOrUpdateUser({
+      email: data.contactEmail,
+      firstName: data.contactName.split(' ')[0],
+      lastName: data.contactName.split(' ')[1],
+      company: data.companyName,
+      role: 'client'
+    });
+    
+    // Link to project
+    await linkUserToProject(client.id, projectId);
+    ```
+  </Step>
+  <Step title="Welcome Email">
+    Send credentials and access information:
+    - Project portal URL: `https://${projectId}.fata.plus`
+    - Temporary password (requires reset on first login)
+    - Quick start guide
+    - Project manager contact
+  </Step>
+</Steps>
+
+## Access Control and Permissions
+
+### Role-Based Access Control (RBAC)
+
+Each project has three primary roles with distinct permissions.
+
+<Tabs>
+  <Tab title="Client Role">
+    **Permissions**
+    - ✅ View project details and status
+    - ✅ Download client-facing documents
+    - ✅ Send messages to project manager
+    - ✅ Upload requested files
+    - ❌ Edit project details
+    - ❌ View internal documents
+    - ❌ Manage team members
+    
+    **Use Case**: Client stakeholders reviewing project progress
+  </Tab>
+  <Tab title="Project Manager Role">
+    **Permissions**
+    - ✅ View and edit project details
+    - ✅ Upload all document types
+    - ✅ Update project status
+    - ✅ Manage milestones
+    - ✅ Send client and internal messages
+    - ✅ Generate reports
+    - ❌ Delete projects
+    - ❌ Manage billing
+    
+    **Use Case**: Fataplus team members managing day-to-day project work
+  </Tab>
+  <Tab title="Admin Role">
+    **Permissions**
+    - ✅ Full access to all projects
+    - ✅ User management
+    - ✅ Billing and invoicing
+    - ✅ System configuration
+    - ✅ Delete/archive projects
+    - ✅ Export all data
+    
+    **Use Case**: Fataplus administrators and leadership
+  </Tab>
+</Tabs>
+
+### Permission Implementation
+
+```typescript
+interface UserPermissions {
+  canViewProjects: boolean;
+  canEditProjects: boolean;
+  canViewDocuments: boolean;
+  canUploadDocuments: boolean;
+  canSendMessage: boolean;
+  canManageUsers: boolean;
+}
+
+const rolePermissions: Record<UserRole, UserPermissions> = {
+  client: {
+    canViewProjects: true,
+    canEditProjects: false,
+    canViewDocuments: true,  // Client-facing only
+    canUploadDocuments: false,
+    canSendMessage: true,
+    canManageUsers: false,
+  },
+  'project-manager': {
+    canViewProjects: true,
+    canEditProjects: true,
+    canViewDocuments: true,
+    canUploadDocuments: true,
+    canSendMessage: true,
+    canManageUsers: false,
+  },
+  admin: {
+    canViewProjects: true,
+    canEditProjects: true,
+    canViewDocuments: true,
+    canUploadDocuments: true,
+    canSendMessage: true,
+    canManageUsers: true,
+  },
+};
+```
+
+## Security Measures
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="fingerprint">
+    - OAuth2 with Cloudflare Access
+    - JWT token-based sessions
+    - Password strength requirements
+    - Multi-factor authentication (optional)
+  </Card>
+  <Card title="Authorization" icon="shield-halved">
+    - Role-based access control
+    - Resource-level permissions
+    - Database row-level security
+    - API endpoint protection
+  </Card>
+  <Card title="Data Protection" icon="database">
+    - Encryption at rest and in transit
+    - HTTPS enforcement (TLS 1.3)
+    - Regular security audits
+    - GDPR compliance measures
+  </Card>
+  <Card title="Network Security" icon="network-wired">
+    - Cloudflare WAF protection
+    - DDoS mitigation
+    - Rate limiting on APIs
+    - Zero Trust architecture
+  </Card>
+</CardGroup>
+
+## Performance Optimization
+
+### Caching Strategy
+
+**Edge Caching**
+- Static assets cached on Cloudflare CDN
+- Project data cached for 1 hour (configurable)
+- Invalidation on updates
+
+**Database Query Optimization**
+```typescript
+// Indexed queries for tenant isolation
+CREATE INDEX idx_documents_project_id ON documents(project_id);
+CREATE INDEX idx_messages_project_id ON messages(project_id);
+CREATE INDEX idx_users_email ON users(email);
+```
+
+**API Response Caching**
+```typescript
+export const revalidate = 3600; // 1 hour cache
+```
+
+## Monitoring and Observability
+
+<Accordion title="Tenant Metrics">
+  **Per-Project Tracking**
+  - Storage usage
+  - API call volume
+  - Active user count
+  - Document access frequency
+  - Message volume
+</Accordion>
+
+<Accordion title="System Health">
+  **Platform-Wide Monitoring**
+  - Total active tenants
+  - Database connection pool usage
+  - API response times
+  - Error rates by tenant
+  - Resource utilization
+</Accordion>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="CRM Overview" icon="chart-line" href="/features/crm-overview">
+    Explore the full CRM system capabilities
+  </Card>
+  <Card title="Smart Forms" icon="file-lines" href="/features/smart-forms">
+    Learn about automated project intake
+  </Card>
+  <Card title="Collaboration" icon="handshake" href="/features/collaboration">
+    Discover agency partner workflows
+  </Card>
+  <Card title="AI Features" icon="brain" href="/features/ai-powered">
+    See how AI enhances the platform
+  </Card>
+</CardGroup>

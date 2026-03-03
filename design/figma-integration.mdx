@@ -1,0 +1,422 @@
+---
+title: 'Figma Integration'
+description: 'Connect and sync designs from Figma to your Fataplus projects'
+icon: 'figma'
+---
+
+## Overview
+
+Fataplus integrates with Figma to provide real-time design synchronization across your multi-tenant CRM. This enables seamless collaboration between designers and developers, with automated design asset management stored on Cloudflare R2.
+
+<Info>
+Figma integration is essential for the design-first workflow at Fataplus, allowing teams to maintain design consistency across all client projects.
+</Info>
+
+## Setup and Configuration
+
+### Creating a Figma App
+
+1. Visit the [Figma Developers Portal](https://www.figma.com/developers/apps)
+2. Create a new app for your Fataplus instance
+3. Configure the required permissions:
+
+<CodeGroup>
+```json Figma App Permissions
+{
+  "scopes": [
+    "files:read",
+    "file_comments:read",
+    "webhooks:write"
+  ]
+}
+```
+</CodeGroup>
+
+### Environment Configuration
+
+Add your Figma credentials to your environment configuration:
+
+<CodeGroup>
+```bash .env.local
+# Figma API Configuration
+FIGMA_ACCESS_TOKEN=your_figma_token
+FIGMA_TEAM_ID=your_team_id
+
+# Cloudflare for asset storage
+CLOUDFLARE_ACCOUNT_ID=your_account_id
+CLOUDFLARE_API_KEY=your_api_key
+```
+
+```bash Production (.env)
+FIGMA_ACCESS_TOKEN=your_production_token
+FIGMA_TEAM_ID=your_team_id
+CLOUDFLARE_ACCOUNT_ID=your_account_id
+CLOUDFLARE_API_KEY=your_api_key
+```
+</CodeGroup>
+
+<Warning>
+Never commit your Figma access tokens to version control. Use environment variables and secrets management.
+</Warning>
+
+## Real-Time Design Sync
+
+### How It Works
+
+Fataplus uses Figma's API to synchronize design files across the platform:
+
+```mermaid
+graph LR
+    A[Figma Design] --> B[Figma API]
+    B --> C[Cloudflare Workers]
+    C --> D[R2 Storage]
+    C --> E[Design System Cache]
+    D --> F[Multi-Tenant Frontend]
+    E --> F
+```
+
+### Fetching Design Files
+
+The platform automatically syncs design files from your Figma workspace:
+
+<CodeGroup>
+```typescript src/lib/figma-client.ts
+const FIGMA_API_BASE = 'https://api.figma.com/v1';
+
+export async function fetchDesignFile(fileKey: string) {
+  const response = await fetch(
+    `${FIGMA_API_BASE}/files/${fileKey}`,
+    {
+      headers: {
+        'X-Figma-Token': process.env.FIGMA_ACCESS_TOKEN,
+      },
+    }
+  );
+  
+  if (!response.ok) {
+    throw new Error(`Failed to fetch Figma file: ${response.statusText}`);
+  }
+  
+  return response.json();
+}
+
+export async function exportDesignAssets(
+  fileKey: string,
+  nodeIds: string[],
+  format: 'png' | 'svg' | 'jpg' = 'png'
+) {
+  const ids = nodeIds.join(',');
+  const response = await fetch(
+    `${FIGMA_API_BASE}/images/${fileKey}?ids=${ids}&format=${format}`,
+    {
+      headers: {
+        'X-Figma-Token': process.env.FIGMA_ACCESS_TOKEN,
+      },
+    }
+  );
+  
+  return response.json();
+}
+```
+</CodeGroup>
+
+## Webhooks for Updates
+
+### Setting Up Webhooks
+
+Figma webhooks notify your application when designs are updated:
+
+<Steps>
+  <Step title="Configure Webhook Endpoint">
+    Create a Cloudflare Worker endpoint to receive Figma webhooks:
+    
+    ```typescript src/api/webhooks/figma.ts
+    export async function handleFigmaWebhook(request: Request) {
+      const payload = await request.json();
+      
+      // Verify webhook signature
+      const isValid = await verifyFigmaSignature(
+        request.headers.get('X-Figma-Signature'),
+        payload
+      );
+      
+      if (!isValid) {
+        return new Response('Invalid signature', { status: 401 });
+      }
+      
+      // Process design updates
+      if (payload.event_type === 'FILE_UPDATE') {
+        await syncDesignChanges(payload.file_key);
+      }
+      
+      return new Response('OK', { status: 200 });
+    }
+    ```
+  </Step>
+  
+  <Step title="Register Webhook in Figma">
+    Use the Figma API to register your webhook endpoint:
+    
+    ```bash
+    curl -X POST https://api.figma.com/v2/webhooks \
+      -H "X-Figma-Token: $FIGMA_ACCESS_TOKEN" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "event_type": "FILE_UPDATE",
+        "team_id": "your_team_id",
+        "endpoint": "https://your-app.fata.plus/api/webhooks/figma",
+        "passcode": "your_webhook_secret"
+      }'
+    ```
+  </Step>
+  
+  <Step title="Handle Design Updates">
+    Process incoming design changes and update your design system:
+    
+    ```typescript
+    async function syncDesignChanges(fileKey: string) {
+      // Fetch updated design
+      const design = await fetchDesignFile(fileKey);
+      
+      // Extract design tokens
+      const tokens = extractDesignTokens(design);
+      
+      // Update design system cache
+      await updateDesignSystem(tokens);
+      
+      // Trigger rebuild for affected tenants
+      await triggerTenantRebuild(fileKey);
+    }
+    ```
+  </Step>
+</Steps>
+
+### Webhook Event Types
+
+<AccordionGroup>
+  <Accordion title="FILE_UPDATE" icon="file">
+    Triggered when a Figma file is modified:
+    ```json
+    {
+      "event_type": "FILE_UPDATE",
+      "file_key": "abc123",
+      "timestamp": "2026-03-03T10:00:00Z",
+      "triggered_by": {
+        "id": "user_id",
+        "handle": "designer@fata.plus"
+      }
+    }
+    ```
+  </Accordion>
+  
+  <Accordion title="FILE_VERSION_UPDATE" icon="clock-rotate-left">
+    Triggered when a new version is created:
+    ```json
+    {
+      "event_type": "FILE_VERSION_UPDATE",
+      "file_key": "abc123",
+      "version_id": "v1.2.3",
+      "description": "Updated brand colors"
+    }
+    ```
+  </Accordion>
+  
+  <Accordion title="FILE_COMMENT" icon="comment">
+    Triggered when comments are added:
+    ```json
+    {
+      "event_type": "FILE_COMMENT",
+      "file_key": "abc123",
+      "comment_id": "comment_123",
+      "message": "Please review this design"
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Authentication
+
+### Personal Access Tokens
+
+For development and testing, use personal access tokens:
+
+<Steps>
+  <Step title="Generate Token">
+    1. Go to Figma Settings → Account
+    2. Scroll to Personal Access Tokens
+    3. Click "Generate new token"
+    4. Copy the token immediately (it won't be shown again)
+  </Step>
+  
+  <Step title="Add to Environment">
+    ```bash
+    FIGMA_ACCESS_TOKEN=figd_your_personal_token_here
+    ```
+  </Step>
+</Steps>
+
+### OAuth 2.0 (Production)
+
+For production multi-tenant environments, use OAuth 2.0:
+
+<CodeGroup>
+```typescript src/lib/figma-oauth.ts
+export async function initiateOAuth(tenantId: string) {
+  const authUrl = new URL('https://www.figma.com/oauth');
+  authUrl.searchParams.set('client_id', process.env.FIGMA_CLIENT_ID);
+  authUrl.searchParams.set('redirect_uri', 
+    `https://${tenantId}.fata.plus/auth/figma/callback`
+  );
+  authUrl.searchParams.set('scope', 'files:read');
+  authUrl.searchParams.set('state', generateSecureState());
+  authUrl.searchParams.set('response_type', 'code');
+  
+  return authUrl.toString();
+}
+
+export async function exchangeCodeForToken(code: string) {
+  const response = await fetch('https://www.figma.com/api/oauth/token', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      client_id: process.env.FIGMA_CLIENT_ID,
+      client_secret: process.env.FIGMA_CLIENT_SECRET,
+      redirect_uri: process.env.FIGMA_REDIRECT_URI,
+      code,
+      grant_type: 'authorization_code',
+    }),
+  });
+  
+  return response.json();
+}
+```
+</CodeGroup>
+
+## Asset Storage
+
+### Cloudflare R2 Integration
+
+Design assets are stored in Cloudflare R2 for fast global delivery:
+
+<CodeGroup>
+```toml wrangler.toml
+# R2 Bucket for design assets
+[[r2_buckets]]
+binding = "DESIGN_ASSETS"
+bucket_name = "fataplus-design-assets"
+
+[[r2_buckets]]
+binding = "TENANT_ASSETS"
+bucket_name = "fataplus-tenant-assets"
+```
+
+```typescript src/lib/asset-storage.ts
+export async function storeDesignAsset(
+  env: Env,
+  fileKey: string,
+  nodeId: string,
+  imageUrl: string
+) {
+  // Download image from Figma
+  const imageResponse = await fetch(imageUrl);
+  const imageBuffer = await imageResponse.arrayBuffer();
+  
+  // Store in R2
+  const key = `designs/${fileKey}/${nodeId}.png`;
+  await env.DESIGN_ASSETS.put(key, imageBuffer, {
+    httpMetadata: {
+      contentType: 'image/png',
+      cacheControl: 'public, max-age=31536000',
+    },
+  });
+  
+  // Return public URL
+  return `https://assets.fata.plus/${key}`;
+}
+```
+</CodeGroup>
+
+## Design System Workflow
+
+### Complete Integration Flow
+
+```mermaid
+sequence
+    participant Designer
+    participant Figma
+    participant Webhook
+    participant Worker
+    participant R2
+    participant Frontend
+    
+    Designer->>Figma: Update design
+    Figma->>Webhook: FILE_UPDATE event
+    Webhook->>Worker: Process update
+    Worker->>Figma: Fetch design file
+    Worker->>Figma: Export assets
+    Worker->>R2: Store assets
+    Worker->>Frontend: Invalidate cache
+    Frontend->>R2: Fetch new assets
+```
+
+### Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Version Control" icon="code-branch">
+    Always use Figma's version history to track design changes and maintain rollback capability.
+  </Card>
+  
+  <Card title="Caching Strategy" icon="database">
+    Implement proper caching with cache invalidation on design updates to ensure fresh assets.
+  </Card>
+  
+  <Card title="Asset Optimization" icon="image">
+    Export assets in appropriate formats (SVG for icons, PNG for images) and optimize file sizes.
+  </Card>
+  
+  <Card title="Tenant Isolation" icon="users">
+    Store tenant-specific design customizations separately to maintain multi-tenant architecture.
+  </Card>
+</CardGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Webhook not receiving events" icon="triangle-exclamation">
+    **Solution:**
+    1. Verify webhook is registered: `curl -H "X-Figma-Token: $TOKEN" https://api.figma.com/v2/webhooks`
+    2. Check webhook endpoint is publicly accessible
+    3. Verify webhook signature validation logic
+    4. Check Cloudflare Workers logs for errors
+  </Accordion>
+  
+  <Accordion title="Authentication failures" icon="lock">
+    **Solution:**
+    1. Verify token has not expired
+    2. Check token has correct permissions (files:read)
+    3. Ensure token is properly set in environment variables
+    4. For OAuth, verify redirect URI matches exactly
+  </Accordion>
+  
+  <Accordion title="Assets not syncing" icon="arrows-rotate">
+    **Solution:**
+    1. Check R2 bucket permissions and bindings
+    2. Verify asset export format is supported
+    3. Check network connectivity to Figma API
+    4. Review Worker execution logs for errors
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="UI Components" href="./components" icon="grid-2">
+    Explore the component library built from Figma designs
+  </Card>
+  
+  <Card title="Brand Management" href="./brand-management" icon="palette">
+    Learn how to manage tenant-specific branding
+  </Card>
+</CardGroup>

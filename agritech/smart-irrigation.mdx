@@ -1,0 +1,627 @@
+---
+title: 'Smart Irrigation Solutions'
+description: 'AI-powered irrigation guidance system for Malagasy rice farmers with predictive alerts and cooperative scheduling'
+icon: 'droplet'
+---
+
+## Overview
+
+The **Smart Irrigation Companion** is an AI-powered solution that helps rice farmers in Madagascar optimize water usage, increase yields, and coordinate shared irrigation resources. Developed in partnership with FOFIFA Agritech Lab and deployed across the Alaotra-Mangoro region, the system serves 800+ farmers through bilingual mobile and SMS interfaces.
+
+<Card title="Pilot Results" icon="chart-line">
+  - **+15% yield increase** for participating farmers
+  - **+20% water savings** through optimized irrigation timing
+  - **70% weekly active usage** during pilot period
+  - **Less than 15 minute onboarding** for new users
+</Card>
+
+## System Features
+
+### Predictive Watering Alerts
+
+Farmers receive timely irrigation recommendations based on multiple data sources:
+
+<AccordionGroup>
+  <Accordion title="Weather-Based Predictions" icon="cloud-sun">
+    Integration with **MeteoMada API** provides hourly weather forecasts including:
+    - Rainfall predictions
+    - Temperature and humidity
+    - Evapotranspiration estimates
+    - Optimal watering windows
+    
+    Alerts are sent at dawn when farmers are preparing for field work.
+  </Accordion>
+  
+  <Accordion title="Crop Stage Intelligence" icon="seedling">
+    AI recommendations adapt to rice growth stages:
+    - **Seedling stage**: Frequent shallow watering
+    - **Tillering stage**: Moderate irrigation with field drainage
+    - **Flowering stage**: Critical water availability
+    - **Maturation stage**: Reduced irrigation before harvest
+  </Accordion>
+  
+  <Accordion title="Soil Moisture Monitoring" icon="gauge">
+    Where available, sensor data enhances predictions:
+    - Real-time soil moisture levels
+    - Historical moisture patterns
+    - Field-specific calibration
+    - Manual observation logging for non-sensor plots
+  </Accordion>
+  
+  <Accordion title="Pump Availability" icon="gear">
+    Scheduling engine considers cooperative resources:
+    - Shared pump capacity and availability
+    - Solar pump operational hours
+    - Maintenance schedules and downtime
+    - Equitable slot allocation across farmers
+  </Accordion>
+</AccordionGroup>
+
+### Multi-Channel Delivery
+
+Alerts reach farmers through multiple channels based on their connectivity and preferences:
+
+<Tabs>
+  <Tab title="SMS Alerts">
+    **Primary channel for areas with limited connectivity**
+    
+    ```
+    Bonjour! Irrigation recommandée aujourd'hui 6h-10h.
+    Météo: Pas de pluie prévue. Pompe disponible.
+    Répondez OUI pour confirmer.
+    
+    Manahoana! Manoro-hevitra ny fanondrahana anio 6h-10h.
+    Toetr'andro: Tsy misy orana. Paompy misy.
+    Valio ENY raha ekena.
+    ```
+    
+    - Bilingual (French/Malagasy)
+    - Simple keyword responses (OUI/NON, ENY/TSIA)
+    - Works on any phone
+    - Offline-friendly
+  </Tab>
+  
+  <Tab title="Mobile App">
+    **Rich interface for farmers with smartphones**
+    
+    Built with FlutterFlow:
+    - Alert feed with detailed rationale
+    - Interactive irrigation timeline
+    - Weather insights card
+    - Pump schedule visualization
+    - Offline caching of last 3 alerts
+    - Voice prompts for low-literacy users
+    
+    Minimum requirements:
+    - Android 6.0+
+    - 30 MB storage
+    - Intermittent 3G connectivity
+  </Tab>
+  
+  <Tab title="WhatsApp Integration">
+    **Community engagement channel**
+    
+    Cooperative-level broadcasts:
+    - Weekly schedule summaries
+    - Group coordination messages
+    - Success stories and tips
+    - Training material distribution
+    - Micro-lessons on irrigation best practices
+  </Tab>
+</Tabs>
+
+### Cooperative Scheduling Dashboard
+
+Cooperative coordinators like **Voahirana Randria** use the web dashboard to manage irrigation schedules for 65+ farmers:
+
+<Steps>
+  <Step title="View Irrigation Calendar">
+    Drag-and-drop interface shows all scheduled watering slots with color-coded status:
+    - **Green**: Confirmed and ready
+    - **Yellow**: Pending farmer confirmation
+    - **Red**: Scheduling conflict detected
+    - **Gray**: Weather unsuitable
+  </Step>
+  
+  <Step title="Resolve Conflicts">
+    AI-powered conflict detection automatically:
+    - Identifies pump capacity overlaps
+    - Suggests alternative time slots
+    - Prioritizes based on crop stage urgency
+    - Notifies affected farmers via SMS
+  </Step>
+  
+  <Step title="Monitor Execution">
+    Real-time dashboard tracking:
+    - Farmer confirmation status
+    - Actual irrigation logged
+    - Water volume consumed
+    - Issues flagged for agronomist review
+  </Step>
+  
+  <Step title="Generate Reports">
+    Automated reporting for stakeholders:
+    - Weekly cooperative summaries
+    - MAEP compliance reports
+    - Donor impact metrics
+    - SDG alignment tracking
+  </Step>
+</Steps>
+
+## IoT Integration
+
+While designed to work with minimal sensor infrastructure, the system supports IoT enhancement:
+
+### Current Sensor Support
+
+<CardGroup cols={2}>
+  <Card title="Soil Moisture Sensors" icon="droplet">
+    Low-cost capacitive sensors provide:
+    - Real-time moisture readings
+    - Alert threshold triggers
+    - Data logged to Supabase
+    - Battery-powered for remote fields
+  </Card>
+  
+  <Card title="Weather Stations" icon="cloud">
+    Local microclimate monitoring:
+    - Temperature & humidity
+    - Rainfall measurement
+    - Wind speed
+    - Solar radiation (for evapotranspiration)
+  </Card>
+  
+  <Card title="Pump Monitors" icon="gear">
+    Track cooperative equipment:
+    - Operational status (on/off/maintenance)
+    - Power consumption
+    - Flow rate
+    - Usage logs per farmer
+  </Card>
+  
+  <Card title="Offline Data Collectors" icon="tablet">
+    For areas without connectivity:
+    - Manual logging tablets
+    - QR code field markers
+    - Periodic data sync
+    - Offline-first database
+  </Card>
+</CardGroup>
+
+### Future IoT Roadmap
+
+<Steps>
+  <Step title="Phase 1: Pilot Sensors (Current)">
+    - 5 soil moisture sensors across pilot plots
+    - 1 weather station per cooperative
+    - Manual pump logging via mobile app
+  </Step>
+  
+  <Step title="Phase 2: Expanded Coverage">
+    - Sensor density: 1 per 10 farmers
+    - LoRaWAN network for remote connectivity
+    - Solar-powered repeater stations
+  </Step>
+  
+  <Step title="Phase 3: Advanced Analytics">
+    - Satellite imagery integration
+    - Drone-based crop monitoring
+    - Predictive disease detection
+    - Yield forecasting models
+  </Step>
+</Steps>
+
+## Real-World Use Cases
+
+### Case Study: Voahirana's Cooperative
+
+<Frame>
+  <img src="/images/voahirana-cooperative.jpg" alt="Cooperative irrigation scheduling" />
+</Frame>
+
+**Challenge**: Voahirana coordinates watering schedules for 65 rice farmers sharing limited pump access. Paper logs and WhatsApp messages led to conflicts, water waste, and crop stress.
+
+**Solution**: Smart Irrigation Companion deployment with:
+- Predictive alerts sent to all 65 farmers
+- Cooperative dashboard for Voahirana
+- SMS fallback for farmers with basic phones
+- Weekly MAEP reporting automation
+
+**Results After 12 Weeks**:
+- Schedule conflicts reduced from 12/week to 2/week
+- Average yield increase of 18% (exceeding 15% target)
+- Water consumption down 22%
+- Farmer satisfaction NPS: 42
+- Voahirana's administrative time reduced by 60%
+
+### Workflow Example: Daily Irrigation Cycle
+
+```mermaid
+sequenceDiagram
+    participant F as Farmer
+    participant S as Smart Irrigation System
+    participant W as MeteoMada API
+    participant C as Cooperative Dashboard
+    participant A as Agronomist
+    
+    Note over S: 5:00 AM - Generate daily recommendations
+    S->>W: Fetch weather forecast
+    W-->>S: Rainfall, temp, humidity data
+    S->>S: Calculate optimal watering windows
+    S->>C: Check pump availability
+    C-->>S: Schedule slots available
+    
+    Note over S: 6:00 AM - Send alerts
+    S->>F: SMS: "Irrigation recommandée 7h-10h"
+    F->>S: Reply "OUI" to confirm
+    S->>C: Update farmer confirmation status
+    
+    Note over F: 7:00-10:00 AM - Irrigation execution
+    F->>S: Log irrigation completed
+    S->>C: Update cooperative dashboard
+    
+    Note over S: 6:00 PM - Evening feedback
+    S->>F: SMS: "Comment s'est passé l'irrigation?"
+    F->>S: "Bon" or report issues
+    S->>A: Flag anomalies for review
+    A->>C: Provide guidance if needed
+```
+
+## Technical Architecture
+
+### System Components
+
+<CodeGroup>
+```javascript Frontend - Mobile App (FlutterFlow)
+// Offline-first architecture with local caching
+import 'package:flutter_offline/flutter_offline.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+// Alert caching for offline access
+class AlertCache {
+  static const maxCachedAlerts = 3;
+  
+  Future<List<Alert>> getAlerts() async {
+    if (await isOnline()) {
+      return await syncFromSupabase();
+    } else {
+      return await loadFromLocalStorage();
+    }
+  }
+}
+
+// Bilingual support
+class LocaleManager {
+  String getMessage(String key, String locale) {
+    return translations[locale][key];
+  }
+}
+```
+
+```javascript Backend - Supabase Functions
+// Irrigation recommendation engine
+import { createClient } from '@supabase/supabase-js'
+
+async function generateRecommendation(farmerId: string) {
+  const farmer = await supabase
+    .from('farmers')
+    .select('*, plots(*)')
+    .eq('id', farmerId)
+    .single()
+  
+  // Fetch weather forecast
+  const weather = await fetchMeteoMadaForecast(farmer.location)
+  
+  // Check crop stage
+  const cropStage = calculateCropStage(farmer.plots[0].planting_date)
+  
+  // Check pump availability
+  const pumpSchedule = await checkPumpAvailability(farmer.cooperative_id)
+  
+  // Generate AI recommendation
+  const recommendation = await generateAIRecommendation({
+    weather,
+    cropStage,
+    pumpSchedule,
+    soilMoisture: farmer.plots[0].last_sensor_reading
+  })
+  
+  return recommendation
+}
+```
+
+```javascript SMS Integration - Twilio
+// Bilingual SMS alerts
+const twilio = require('twilio')(accountSid, authToken);
+
+async function sendIrrigationAlert(farmer, recommendation) {
+  const locale = farmer.preferred_language; // 'fr' or 'mg'
+  
+  const message = formatMessage(recommendation, locale);
+  
+  await twilio.messages.create({
+    body: message,
+    from: '+261XXXXXXXXX',
+    to: farmer.phone_number
+  });
+  
+  // Log for confirmation tracking
+  await logAlertSent(farmer.id, recommendation.id);
+}
+
+function formatMessage(rec, locale) {
+  if (locale === 'mg') {
+    return `Manahoana! Manoro-hevitra ny fanondrahana anio ${rec.window}. 
+            Toetr'andro: ${rec.weather}. 
+            Paompy ${rec.pump_status}. 
+            Valio ENY raha ekena.`;
+  } else {
+    return `Bonjour! Irrigation recommandée aujourd'hui ${rec.window}. 
+            Météo: ${rec.weather}. 
+            Pompe ${rec.pump_status}. 
+            Répondez OUI pour confirmer.`;
+  }
+}
+```
+
+```javascript AI Recommendations - Claude API
+// Explainable irrigation guidance
+import Anthropic from '@anthropic-ai/sdk';
+
+const anthropic = new Anthropic({
+  apiKey: process.env.CLAUDE_API_KEY,
+});
+
+async function generateAIRecommendation(data) {
+  const prompt = `You are an agricultural advisor for rice farmers in Madagascar.
+  
+  Current conditions:
+  - Weather forecast: ${data.weather.description}
+  - Rainfall expected: ${data.weather.rainfall}mm
+  - Crop stage: ${data.cropStage}
+  - Soil moisture: ${data.soilMoisture}%
+  - Pump availability: ${data.pumpSchedule}
+  
+  Provide irrigation recommendation with:
+  1. Yes/No irrigation needed today
+  2. Optimal time window
+  3. Simple explanation why
+  
+  Keep language simple for farmers with basic literacy.`;
+  
+  const response = await anthropic.messages.create({
+    model: 'claude-3-5-sonnet-20241022',
+    max_tokens: 200,
+    messages: [{ role: 'user', content: prompt }]
+  });
+  
+  return parseRecommendation(response.content[0].text);
+}
+```
+</CodeGroup>
+
+### Data Model
+
+```sql
+-- Core entities for irrigation management
+CREATE TABLE farmers (
+  id UUID PRIMARY KEY,
+  name TEXT NOT NULL,
+  phone_number TEXT UNIQUE,
+  preferred_language TEXT DEFAULT 'mg', -- 'fr' or 'mg'
+  cooperative_id UUID REFERENCES cooperatives(id),
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE plots (
+  id UUID PRIMARY KEY,
+  farmer_id UUID REFERENCES farmers(id),
+  location GEOGRAPHY(POINT),
+  crop_type TEXT DEFAULT 'rice',
+  planting_date DATE,
+  area_hectares DECIMAL,
+  last_sensor_reading DECIMAL
+);
+
+CREATE TABLE schedule_slots (
+  id UUID PRIMARY KEY,
+  cooperative_id UUID REFERENCES cooperatives(id),
+  farmer_id UUID REFERENCES farmers(id),
+  pump_id UUID REFERENCES pumps(id),
+  start_time TIMESTAMP,
+  end_time TIMESTAMP,
+  status TEXT, -- 'pending', 'confirmed', 'completed', 'conflict'
+  water_volume_liters DECIMAL
+);
+
+CREATE TABLE alerts (
+  id UUID PRIMARY KEY,
+  farmer_id UUID REFERENCES farmers(id),
+  recommendation TEXT,
+  reasoning TEXT,
+  optimal_window TEXT,
+  sent_at TIMESTAMP,
+  acknowledged_at TIMESTAMP,
+  executed BOOLEAN
+);
+
+CREATE TABLE feedback_entries (
+  id UUID PRIMARY KEY,
+  farmer_id UUID REFERENCES farmers(id),
+  alert_id UUID REFERENCES alerts(id),
+  feedback_text TEXT,
+  voice_recording_url TEXT,
+  flagged_for_review BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+```
+
+## Accessibility & Localization
+
+### Design for Low Literacy
+
+<CardGroup cols={2}>
+  <Card title="Visual Communication" icon="image">
+    - Icon-based navigation
+    - Color-coded status indicators
+    - Illustrated instructions
+    - Minimal text on mobile screens
+  </Card>
+  
+  <Card title="Voice Interface" icon="microphone">
+    - Voice prompts for all key actions
+    - Audio onboarding walkthrough
+    - Voice feedback submission
+    - Text-to-speech for alerts
+  </Card>
+  
+  <Card title="Simple Language" icon="comment">
+    - Short sentences (< 10 words)
+    - Common agricultural vocabulary
+    - Avoid technical jargon
+    - Field-tested phrasing
+  </Card>
+  
+  <Card title="Offline Documentation" icon="book">
+    - Printable quick-start guides
+    - Poster-based QR codes
+    - Training videos on SD cards
+    - Community demo sessions
+  </Card>
+</CardGroup>
+
+### Bilingual Support (French/Malagasy)
+
+All interface elements, alerts, and documentation available in both languages:
+
+- **Dynamic language switching** based on farmer preference
+- **Mixed-language cooperatives** supported
+- **Translation review** by FOFIFA agronomists
+- **Cultural adaptation** of agricultural terminology
+
+### Offline-First Architecture
+
+<Steps>
+  <Step title="SMS Fallback">
+    When mobile app connectivity fails, system automatically:
+    - Routes alerts via SMS instead
+    - Accepts simple keyword responses
+    - Queues confirmations for sync
+    - Maintains service continuity
+  </Step>
+  
+  <Step title="Local Caching">
+    Mobile app stores locally:
+    - Last 3 irrigation alerts
+    - Current schedule
+    - Cooperative contact info
+    - Basic troubleshooting guides
+  </Step>
+  
+  <Step title="Sync When Connected">
+    Upon reconnection:
+    - Upload farmer feedback
+    - Download updated forecasts
+    - Sync schedule changes
+    - Resolve data conflicts
+  </Step>
+</Steps>
+
+## Getting Started
+
+### For Farmers
+
+<Steps>
+  <Step title="Register with Cooperative">
+    Contact your cooperative coordinator to:
+    - Provide phone number
+    - Select language preference (French/Malagasy)
+    - Share plot information
+    - Choose alert delivery method (SMS or app)
+  </Step>
+  
+  <Step title="Receive Training">
+    Attend onboarding session covering:
+    - How to read irrigation alerts
+    - Confirming or declining recommendations
+    - Logging irrigation outcomes
+    - Reporting issues
+    
+    Training materials available as:
+    - In-person demo (bi-weekly)
+    - WhatsApp micro-lessons
+    - Printable guides
+  </Step>
+  
+  <Step title="Start Receiving Alerts">
+    Within 24 hours:
+    - Test SMS sent to verify phone number
+    - First irrigation recommendation delivered
+    - Welcome message with help resources
+  </Step>
+  
+  <Step title="Provide Feedback">
+    After each irrigation:
+    - SMS prompts for outcome (Bon/Problème)
+    - Option to log via mobile app
+    - Voice recording for detailed issues
+    - Agronomist follow-up if flagged
+  </Step>
+</Steps>
+
+### For Cooperative Coordinators
+
+<Accordion title="Access Dashboard">
+  Web dashboard available at: `https://fata.pro/irrigation-dashboard`
+  
+  Login credentials provided during cooperative onboarding.
+</Accordion>
+
+<Accordion title="Manage Schedules">
+  - View irrigation calendar for all farmers
+  - Drag-and-drop slot assignments
+  - Resolve pump conflicts
+  - Update pump maintenance schedules
+</Accordion>
+
+<Accordion title="Generate Reports">
+  Automated reports available:
+  - Weekly cooperative summary (email)
+  - MAEP monthly compliance report
+  - Donor impact metrics (quarterly)
+  - SDG tracking dashboard
+</Accordion>
+
+## Support & Resources
+
+<CardGroup cols={2}>
+  <Card title="Field Support" icon="headset">
+    Contact cooperative liaison via WhatsApp
+    
+    Response time: Within 24 hours
+  </Card>
+  
+  <Card title="Technical Issues" icon="wrench">
+    SMS **AIDE** to support hotline
+    
+    For app problems, connectivity issues
+  </Card>
+  
+  <Card title="Agronomist Consultation" icon="user-doctor">
+    Schedule via cooperative coordinator
+    
+    For crop-specific irrigation guidance
+  </Card>
+  
+  <Card title="Training Resources" icon="graduation-cap">
+    Access bootcamp materials and videos
+    
+    Continuous learning opportunities
+  </Card>
+</CardGroup>
+
+---
+
+<Note>
+  The Smart Irrigation Companion is continuously improving based on farmer feedback. Pilot participants contribute to shaping features for the 2026 rollout across additional cooperatives.
+</Note>

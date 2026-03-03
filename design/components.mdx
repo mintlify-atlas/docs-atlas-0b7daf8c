@@ -1,0 +1,634 @@
+---
+title: 'UI Component Library'
+description: 'Shared design system components for Fataplus applications'
+icon: 'grid-2'
+---
+
+## Overview
+
+Fataplus maintains a comprehensive UI component library that powers all frontend applications. The design system is built with modern web standards, optimized for multi-tenant environments, and seamlessly integrates with Figma designs.
+
+<Info>
+All components support both light and dark themes, are fully responsive, and follow WCAG accessibility guidelines.
+</Info>
+
+## Design System Structure
+
+### Technology Stack
+
+<CardGroup cols={3}>
+  <Card title="Astro" icon="rocket">
+    Static site generation with islands architecture
+  </Card>
+  
+  <Card title="React" icon="react">
+    Interactive components and client-side functionality
+  </Card>
+  
+  <Card title="Tailwind CSS" icon="paint-brush">
+    Utility-first styling with custom design tokens
+  </Card>
+</CardGroup>
+
+### Component Architecture
+
+```mermaid
+graph TB
+    A[Design Tokens] --> B[Base Components]
+    B --> C[Composite Components]
+    C --> D[Page Templates]
+    E[Figma Designs] --> A
+    F[Tenant Config] --> D
+```
+
+## Design Tokens
+
+### Color System
+
+The Fataplus color system is based on brand identity with support for tenant customization:
+
+<CodeGroup>
+```css src/styles/tokens.css
+:root {
+  /* Primary Colors - AgriTech Green */
+  --primary-green: hsl(142, 76%, 36%);
+  --primary-green-light: hsl(142, 76%, 46%);
+  --primary-green-dark: hsl(142, 76%, 26%);
+  
+  /* Neutral Colors */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  
+  /* Card & Surface */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --border: oklch(0.922 0 0);
+  
+  /* Accent Colors */
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  
+  /* Additional Brand Colors */
+  --secondary-color: #27ae60;
+  --accent-color: #3498db;
+  --dark-color: #2c3e50;
+  
+  /* Design Properties */
+  --radius: 0.625rem;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+}
+
+/* Dark Theme */
+[data-theme="dark"] {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+}
+```
+
+```javascript tailwind.config.js
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ['./src/**/*.{astro,html,js,jsx,md,mdx,ts,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        primary: {
+          DEFAULT: 'hsl(142, 76%, 36%)',
+          light: 'hsl(142, 76%, 46%)',
+          dark: 'hsl(142, 76%, 26%)',
+        },
+        background: 'var(--background)',
+        foreground: 'var(--foreground)',
+        card: {
+          DEFAULT: 'var(--card)',
+          foreground: 'var(--card-foreground)',
+        },
+        border: 'var(--border)',
+        accent: {
+          DEFAULT: 'var(--accent)',
+          foreground: 'var(--accent-foreground)',
+        },
+      },
+      borderRadius: {
+        lg: 'var(--radius)',
+        md: 'calc(var(--radius) - 2px)',
+        sm: 'calc(var(--radius) - 4px)',
+      },
+      boxShadow: {
+        sm: 'var(--shadow-sm)',
+        DEFAULT: 'var(--shadow-md)',
+        md: 'var(--shadow-md)',
+        lg: 'var(--shadow-lg)',
+        xl: 'var(--shadow-xl)',
+      },
+    },
+  },
+  plugins: [],
+}
+```
+</CodeGroup>
+
+### Typography
+
+<CodeGroup>
+```css Typography Scale
+:root {
+  /* Font Families */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  
+  /* Font Sizes */
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-base: 1rem;     /* 16px */
+  --text-lg: 1.125rem;   /* 18px */
+  --text-xl: 1.25rem;    /* 20px */
+  --text-2xl: 1.5rem;    /* 24px */
+  --text-3xl: 1.875rem;  /* 30px */
+  --text-4xl: 2.25rem;   /* 36px */
+  
+  /* Line Heights */
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.75;
+}
+
+body {
+  font-family: var(--font-sans);
+  line-height: var(--leading-normal);
+}
+```
+</CodeGroup>
+
+## Base Components
+
+### Button Component
+
+<CodeGroup>
+```astro src/components/ui/Button.astro
+---
+interface Props {
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
+  size?: 'sm' | 'md' | 'lg';
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  class?: string;
+}
+
+const { 
+  variant = 'primary', 
+  size = 'md', 
+  href, 
+  type = 'button',
+  class: className = ''
+} = Astro.props;
+
+const baseStyles = 'inline-flex items-center justify-center font-medium transition-colors rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2';
+
+const variants = {
+  primary: 'bg-primary text-white hover:bg-primary-dark focus:ring-primary',
+  secondary: 'bg-accent text-accent-foreground hover:bg-accent/80',
+  outline: 'border-2 border-primary text-primary hover:bg-primary hover:text-white',
+  ghost: 'hover:bg-accent hover:text-accent-foreground',
+};
+
+const sizes = {
+  sm: 'px-3 py-1.5 text-sm',
+  md: 'px-4 py-2 text-base',
+  lg: 'px-6 py-3 text-lg',
+};
+
+const classes = `${baseStyles} ${variants[variant]} ${sizes[size]} ${className}`;
+---
+
+{href ? (
+  <a href={href} class={classes}>
+    <slot />
+  </a>
+) : (
+  <button type={type} class={classes}>
+    <slot />
+  </button>
+)}
+```
+
+```tsx Usage Example
+import Button from '@/components/ui/Button.astro';
+
+// Primary button
+<Button variant="primary" size="lg">
+  Get Started
+</Button>
+
+// Outline button with link
+<Button variant="outline" href="/projects">
+  View Projects
+</Button>
+
+// Small ghost button
+<Button variant="ghost" size="sm">
+  Cancel
+</Button>
+```
+</CodeGroup>
+
+### Card Component
+
+<CodeGroup>
+```astro src/components/ui/Card.astro
+---
+interface Props {
+  title?: string;
+  description?: string;
+  hover?: boolean;
+  class?: string;
+}
+
+const { 
+  title, 
+  description, 
+  hover = false,
+  class: className = '' 
+} = Astro.props;
+
+const baseStyles = 'bg-card text-card-foreground rounded-lg border border-border shadow-sm';
+const hoverStyles = hover ? 'transition-all hover:shadow-lg hover:border-primary/50' : '';
+const classes = `${baseStyles} ${hoverStyles} ${className}`;
+---
+
+<div class={classes}>
+  {(title || description) && (
+    <div class="p-6 border-b border-border">
+      {title && <h3 class="text-xl font-semibold">{title}</h3>}
+      {description && <p class="text-muted-foreground mt-2">{description}</p>}
+    </div>
+  )}
+  <div class="p-6">
+    <slot />
+  </div>
+</div>
+```
+
+```tsx Usage Example
+<Card 
+  title="Project Overview" 
+  description="Track your ongoing projects"
+  hover
+>
+  <div class="space-y-4">
+    <p>Project content goes here...</p>
+    <Button variant="primary">View Details</Button>
+  </div>
+</Card>
+```
+</CodeGroup>
+
+### Input Component
+
+<CodeGroup>
+```astro src/components/ui/Input.astro
+---
+interface Props {
+  type?: 'text' | 'email' | 'password' | 'number' | 'tel';
+  label?: string;
+  placeholder?: string;
+  required?: boolean;
+  error?: string;
+  name: string;
+  class?: string;
+}
+
+const {
+  type = 'text',
+  label,
+  placeholder,
+  required = false,
+  error,
+  name,
+  class: className = ''
+} = Astro.props;
+
+const inputStyles = `
+  w-full px-4 py-2 rounded-lg border 
+  ${error ? 'border-red-500' : 'border-border'}
+  bg-background text-foreground
+  focus:outline-none focus:ring-2 focus:ring-primary
+  placeholder:text-muted-foreground
+  transition-colors
+  ${className}
+`;
+---
+
+<div class="space-y-2">
+  {label && (
+    <label for={name} class="block text-sm font-medium text-foreground">
+      {label}
+      {required && <span class="text-red-500 ml-1">*</span>}
+    </label>
+  )}
+  <input
+    type={type}
+    id={name}
+    name={name}
+    placeholder={placeholder}
+    required={required}
+    class={inputStyles}
+  />
+  {error && (
+    <p class="text-sm text-red-500">{error}</p>
+  )}
+</div>
+```
+</CodeGroup>
+
+## Composite Components
+
+### Navigation Header
+
+<CodeGroup>
+```astro src/components/navigation/Header.astro
+---
+import Button from '@/components/ui/Button.astro';
+
+interface NavLink {
+  label: string;
+  href: string;
+  active?: boolean;
+}
+
+const navLinks: NavLink[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Projects', href: '/projects' },
+  { label: 'Services', href: '/services' },
+  { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
+];
+---
+
+<header class="fixed top-0 w-full z-50 bg-card/80 backdrop-blur-md border-b border-border">
+  <nav class="max-w-7xl mx-auto px-6 py-4">
+    <div class="flex items-center justify-between">
+      <!-- Logo -->
+      <a href="/" class="flex items-center gap-2 text-xl font-bold text-foreground hover:text-primary transition-colors">
+        <span class="text-2xl">🌱</span>
+        <span>Fataplus</span>
+      </a>
+      
+      <!-- Navigation Links -->
+      <div class="hidden md:flex items-center gap-8">
+        {navLinks.map(link => (
+          <a 
+            href={link.href}
+            class="text-foreground hover:text-primary font-medium transition-colors"
+          >
+            {link.label}
+          </a>
+        ))}
+      </div>
+      
+      <!-- CTA Button -->
+      <Button variant="primary" href="/contact">
+        Get Started
+      </Button>
+    </div>
+  </nav>
+</header>
+```
+</CodeGroup>
+
+### Project Card
+
+<CodeGroup>
+```astro src/components/projects/ProjectCard.astro
+---
+import Card from '@/components/ui/Card.astro';
+import Button from '@/components/ui/Button.astro';
+
+interface Props {
+  project: {
+    id: string;
+    title: string;
+    description: string;
+    status: 'pending' | 'active' | 'completed';
+    category: string;
+    created_at: string;
+  };
+}
+
+const { project } = Astro.props;
+
+const statusColors = {
+  pending: 'bg-yellow-100 text-yellow-800',
+  active: 'bg-green-100 text-green-800',
+  completed: 'bg-blue-100 text-blue-800',
+};
+---
+
+<Card hover class="h-full flex flex-col">
+  <div class="flex items-start justify-between mb-4">
+    <div>
+      <h3 class="text-xl font-semibold mb-2">{project.title}</h3>
+      <p class="text-sm text-muted-foreground">{project.category}</p>
+    </div>
+    <span class={`px-3 py-1 rounded-full text-xs font-medium ${statusColors[project.status]}`}>
+      {project.status.charAt(0).toUpperCase() + project.status.slice(1)}
+    </span>
+  </div>
+  
+  <p class="text-foreground mb-4 flex-grow">
+    {project.description}
+  </p>
+  
+  <div class="flex items-center justify-between pt-4 border-t border-border">
+    <span class="text-sm text-muted-foreground">
+      {new Date(project.created_at).toLocaleDateString()}
+    </span>
+    <Button variant="outline" size="sm" href={`/projects/${project.id}`}>
+      View Details
+    </Button>
+  </div>
+</Card>
+```
+</CodeGroup>
+
+## Component Usage
+
+### Dashboard Layout
+
+<CodeGroup>
+```astro src/pages/dashboard.astro
+---
+import Header from '@/components/navigation/Header.astro';
+import ProjectCard from '@/components/projects/ProjectCard.astro';
+import Card from '@/components/ui/Card.astro';
+
+// Fetch projects from API
+const response = await fetch('https://bknd.fata.plus/api/projects');
+const projects = await response.json();
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Dashboard - Fataplus CRM</title>
+  </head>
+  <body>
+    <Header />
+    
+    <main class="max-w-7xl mx-auto px-6 py-8 mt-20">
+      <h1 class="text-4xl font-bold mb-8">Dashboard</h1>
+      
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <Card>
+          <div class="text-center">
+            <p class="text-3xl font-bold text-primary">{projects.length}</p>
+            <p class="text-muted-foreground">Total Projects</p>
+          </div>
+        </Card>
+        <Card>
+          <div class="text-center">
+            <p class="text-3xl font-bold text-green-600">
+              {projects.filter(p => p.status === 'active').length}
+            </p>
+            <p class="text-muted-foreground">Active Projects</p>
+          </div>
+        </Card>
+        <Card>
+          <div class="text-center">
+            <p class="text-3xl font-bold text-blue-600">
+              {projects.filter(p => p.status === 'completed').length}
+            </p>
+            <p class="text-muted-foreground">Completed</p>
+          </div>
+        </Card>
+      </div>
+      
+      <!-- Project Grid -->
+      <h2 class="text-2xl font-bold mb-6">Your Projects</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {projects.map(project => (
+          <ProjectCard project={project} />
+        ))}
+      </div>
+    </main>
+  </body>
+</html>
+```
+</CodeGroup>
+
+## Responsive Design
+
+All components are built with mobile-first responsive design:
+
+<CodeGroup>
+```css Breakpoints
+/* Mobile First Approach */
+/* Default: Mobile (< 640px) */
+
+/* Small tablets */
+@media (min-width: 640px) { /* sm */ }
+
+/* Tablets */
+@media (min-width: 768px) { /* md */ }
+
+/* Small laptops */
+@media (min-width: 1024px) { /* lg */ }
+
+/* Desktops */
+@media (min-width: 1280px) { /* xl */ }
+
+/* Large screens */
+@media (min-width: 1536px) { /* 2xl */ }
+```
+
+```tsx Responsive Grid Example
+<div class="
+  grid 
+  grid-cols-1      /* Mobile: 1 column */
+  sm:grid-cols-2   /* Tablet: 2 columns */
+  lg:grid-cols-3   /* Desktop: 3 columns */
+  gap-6
+">
+  {items.map(item => <Card {...item} />)}
+</div>
+```
+</CodeGroup>
+
+## Accessibility
+
+### ARIA Attributes
+
+All interactive components include proper ARIA attributes:
+
+<CodeGroup>
+```astro Accessible Button
+<button
+  type="button"
+  aria-label="Close dialog"
+  aria-pressed="false"
+  class="..."
+>
+  <span aria-hidden="true">×</span>
+</button>
+```
+
+```astro Accessible Form
+<form aria-labelledby="form-title">
+  <h2 id="form-title">Contact Form</h2>
+  
+  <label for="email">Email Address</label>
+  <input 
+    id="email"
+    type="email"
+    aria-required="true"
+    aria-describedby="email-help"
+  />
+  <p id="email-help" class="text-sm">We'll never share your email</p>
+</form>
+```
+</CodeGroup>
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Component Reusability" icon="recycle">
+    Build small, focused components that can be composed into larger patterns
+  </Card>
+  
+  <Card title="Design Tokens" icon="palette">
+    Use CSS custom properties for all design values to support theming
+  </Card>
+  
+  <Card title="Semantic HTML" icon="code">
+    Use appropriate HTML elements for better accessibility and SEO
+  </Card>
+  
+  <Card title="Performance" icon="gauge-high">
+    Lazy load components and optimize images for fast page loads
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Figma Integration" href="./figma-integration" icon="figma">
+    Learn how components sync with Figma designs
+  </Card>
+  
+  <Card title="Brand Management" href="./brand-management" icon="palette">
+    Customize components for tenant-specific branding
+  </Card>
+</CardGroup>

@@ -1,0 +1,758 @@
+---
+title: 'Agricultural Marketplace'
+description: 'Connect Malagasy farmers with solutions, buyers, and resources through the Fataplus AgriTech marketplace platform'
+icon: 'store'
+---
+
+## Platform Overview
+
+The **Fataplus AgriTech Marketplace** creates direct connections between smallholder farmers, agricultural cooperatives, solution providers, and buyers across Madagascar. Built on the same technology stack as our Smart Irrigation system, the marketplace facilitates resource access, knowledge sharing, and market opportunities for farming communities.
+
+<CardGroup cols={3}>
+  <Card title="Farmer Access" icon="tractor">
+    Direct access to inputs, equipment, and expertise
+  </Card>
+  <Card title="Cooperative Tools" icon="users">
+    Bulk purchasing, shared resources, analytics
+  </Card>
+  <Card title="Verified Suppliers" icon="certificate">
+    Trusted providers of seeds, equipment, services
+  </Card>
+</CardGroup>
+
+## Connect Farmers with Solutions
+
+### Resource Matching Engine
+
+AI-powered matching connects farmers with the resources they need:
+
+<AccordionGroup>
+  <Accordion title="Agricultural Inputs" icon="seedling">
+    **Seeds & Planting Materials**
+    - Rice varieties optimized for Madagascar climate
+    - Certified seeds from FOFIFA-approved suppliers
+    - Seasonal availability tracking
+    - Bulk pricing for cooperatives
+    
+    **Fertilizers & Soil Amendments**
+    - Organic and mineral fertilizers
+    - Soil test recommendations
+    - Application timing guidance
+    - Cooperative group purchasing
+    
+    **Crop Protection**
+    - Integrated pest management solutions
+    - Organic pesticide alternatives
+    - Application equipment rental
+    - Agronomist consultation included
+  </Accordion>
+  
+  <Accordion title="Equipment & Infrastructure" icon="gear">
+    **Irrigation Equipment**
+    - Solar-powered pump systems
+    - Drip irrigation kits
+    - Water storage solutions
+    - Installation and maintenance support
+    
+    **Harvesting & Processing**
+    - Thresher rental/purchase
+    - Drying equipment
+    - Storage facilities
+    - Quality control tools
+    
+    **IoT & Sensors**
+    - Soil moisture sensors
+    - Weather stations
+    - LoRaWAN connectivity
+    - Data platform integration
+  </Accordion>
+  
+  <Accordion title="Services & Expertise" icon="handshake">
+    **Agronomic Advisory**
+    - FOFIFA agronomist consultations
+    - Crop planning assistance
+    - Soil testing services
+    - Pest/disease diagnostics
+    
+    **Financial Services**
+    - Microfinance for equipment
+    - Crop insurance programs
+    - Seasonal credit facilities
+    - Group savings schemes
+    
+    **Training & Education**
+    - Best practice workshops
+    - Technology adoption training
+    - Cooperative management
+    - Youth farmer programs
+  </Accordion>
+  
+  <Accordion title="Market Access" icon="cart-shopping">
+    **Buyer Connections**
+    - Direct buyer relationships
+    - Cooperative bulk selling
+    - Fair price transparency
+    - Quality certification support
+    
+    **Logistics Support**
+    - Transportation coordination
+    - Storage facility access
+    - Packaging materials
+    - Market timing optimization
+    
+    **Value-Added Opportunities**
+    - Processing partnerships
+    - Export market access
+    - Certification programs (organic, fair trade)
+    - Brand development support
+  </Accordion>
+</AccordionGroup>
+
+### Smart Recommendation System
+
+The marketplace uses AI to suggest relevant solutions based on:
+
+```javascript
+// Farmer profile analysis
+const recommendations = await generateRecommendations({
+  farmerProfile: {
+    location: 'Alaotra-Mangoro',
+    cropType: 'rice',
+    farmSize: 2.5, // hectares
+    currentChallenges: ['water management', 'yield optimization'],
+    budget: 'medium',
+    connectivity: 'intermittent_3g'
+  },
+  seasonalContext: {
+    currentSeason: 'pre-planting',
+    weatherForecast: 'normal_rainfall',
+    marketPrices: 'stable'
+  },
+  cooperativeResources: {
+    sharedEquipment: ['pump', 'thresher'],
+    groupPurchasingPower: 'high',
+    agronomistAccess: true
+  }
+});
+
+// Returns personalized marketplace listings
+// Prioritizes: affordability, local availability, proven impact
+```
+
+## Platform Features
+
+### For Farmers
+
+<Tabs>
+  <Tab title="Browse & Search">
+    **Discover Solutions**
+    
+    - Category browsing (seeds, equipment, services)
+    - Location-based filtering (available in your region)
+    - Price range selection
+    - Cooperative discounts highlighted
+    - Offline catalog caching
+    
+    **Smart Filters**
+    
+    - Suitable for farm size
+    - Compatible with existing equipment
+    - Seasonal availability
+    - Verified supplier badge
+    - Customer ratings from other farmers
+  </Tab>
+  
+  <Tab title="Request & Purchase">
+    **Flexible Ordering**
+    
+    - Individual or cooperative group orders
+    - Quote requests for custom needs
+    - Financing options displayed upfront
+    - Delivery scheduling
+    - SMS/WhatsApp order confirmation
+    
+    **Payment Methods**
+    
+    - Mobile money (M-PESA, Orange Money)
+    - Cooperative credit accounts
+    - Seasonal payment plans
+    - Cash on delivery (remote areas)
+    - Microfinance integration
+  </Tab>
+  
+  <Tab title="Track & Support">
+    **Order Management**
+    
+    - Real-time order status
+    - Delivery tracking
+    - Installation scheduling
+    - Training session booking
+    - Warranty registration
+    
+    **Post-Purchase Support**
+    
+    - Usage instructions (video/print)
+    - Troubleshooting guides
+    - Maintenance reminders
+    - Agronomist Q&A
+    - Spare parts ordering
+  </Tab>
+</Tabs>
+
+### For Cooperatives
+
+<Steps>
+  <Step title="Bulk Purchasing">
+    Cooperatives unlock better pricing and terms:
+    
+    - **Group orders**: Aggregate farmer needs for volume discounts
+    - **Seasonal planning**: Pre-order inputs with cooperative credit
+    - **Quality assurance**: Cooperative verification before payment
+    - **Shared equipment**: Pool resources for expensive machinery
+    
+    Example: Voahirana's cooperative saved €8,000 (23%) on solar pump purchase through bulk ordering with 3 neighboring cooperatives.
+  </Step>
+  
+  <Step title="Resource Coordination">
+    Dashboard for managing shared assets:
+    
+    - **Equipment calendar**: Schedule tractor, thresher, pump usage
+    - **Inventory management**: Track seeds, fertilizer cooperative stock
+    - **Maintenance tracking**: Log service dates, repairs needed
+    - **Usage analytics**: Optimize resource allocation
+    
+    Integration with irrigation scheduling system for pump coordination.
+  </Step>
+  
+  <Step title="Market Intelligence">
+    Data-driven insights for cooperative leadership:
+    
+    - **Price trends**: Track input costs and crop prices
+    - **Demand forecasting**: Plan purchases based on farmer needs
+    - **Supplier performance**: Rate vendors, share feedback
+    - **Impact metrics**: Measure ROI on cooperative investments
+  </Step>
+  
+  <Step title="Collective Selling">
+    Aggregate harvest for better market access:
+    
+    - **Buyer connections**: Direct relationships with mills, exporters
+    - **Quality pooling**: Combine high-quality harvests for premium prices
+    - **Storage coordination**: Optimize timing of sales
+    - **Transport logistics**: Shared trucking to reduce costs
+  </Step>
+</Steps>
+
+### For Suppliers & Service Providers
+
+<CardGroup cols={2}>
+  <Card title="Verified Seller Portal" icon="store">
+    **Join the Marketplace**
+    
+    - Application & vetting process
+    - FOFIFA quality standards compliance
+    - Listing management dashboard
+    - Performance analytics
+    - Payment processing integration
+    
+    **Requirements**:
+    - Valid business registration
+    - Product certifications
+    - Customer references
+    - Delivery capability proof
+  </Card>
+  
+  <Card title="Reach Rural Farmers" icon="bullseye">
+    **Access Growing Market**
+    
+    - 800+ farmers (expanding to 5,000+ by 2027)
+    - Cooperative purchasing power
+    - Low-friction digital ordering
+    - SMS/mobile-first interface
+    - Payment guarantees through cooperatives
+    
+    **Marketing Tools**:
+    - Featured listings
+    - Success story showcases
+    - Agronomist endorsements
+    - Field demonstration opportunities
+  </Card>
+</CardGroup>
+
+## Analytics & ROI Tracking
+
+### For Farmers & Cooperatives
+
+Comprehensive impact measurement integrated with Smart Irrigation data:
+
+<Tabs>
+  <Tab title="Input ROI">
+    **Track Investment Returns**
+    
+    ```javascript
+    // Automated ROI calculation
+    const inputROI = {
+      investment: {
+        solarPump: 2500, // EUR
+        improvedSeeds: 180,
+        soilAmendment: 120,
+        total: 2800
+      },
+      benefits: {
+        yieldIncrease: '+18%', // vs previous season
+        waterSavings: '€420/year',
+        laborReduction: '€180/year',
+        cropQuality: 'Grade A (15% price premium)'
+      },
+      paybackPeriod: '2.8 years',
+      fiveYearNPV: '€4,200'
+    };
+    ```
+    
+    Dashboard visualization:
+    - Cost vs benefit comparison
+    - Season-over-season trends
+    - Benchmark vs other farmers
+    - Financing progress tracker
+  </Tab>
+  
+  <Tab title="Resource Efficiency">
+    **Optimize Input Usage**
+    
+    Marketplace purchases linked to field outcomes:
+    
+    | Input | Quantity Used | Cost | Yield Impact | Efficiency Score |
+    |-------|---------------|------|--------------|------------------|
+    | Seeds (improved variety) | 150 kg | €180 | +12% | 92/100 |
+    | Fertilizer (NPK 15-15-15) | 300 kg | €120 | +8% | 85/100 |
+    | Irrigation (pump hours) | 240 hrs | €420 | +15% | 88/100 |
+    
+    AI recommendations:
+    - Reduce fertilizer by 10% without yield loss
+    - Switch to organic alternative for cost savings
+    - Optimize irrigation timing (already implemented)
+  </Tab>
+  
+  <Tab title="Cooperative Performance">
+    **Group-Level Metrics**
+    
+    Cooperative dashboard aggregates:
+    
+    - **Bulk purchasing savings**: €12,400 saved vs individual purchases
+    - **Equipment utilization**: Pump shared across 65 farmers (94% utilization)
+    - **Collective selling premium**: +8% price vs individual sales
+    - **Training completion**: 78% of farmers attended workshops
+    
+    Export reports for:
+    - MAEP compliance reporting
+    - Donor impact assessment
+    - SDG progress tracking
+    - Microfinance applications
+  </Tab>
+  
+  <Tab title="SDG Alignment">
+    **Sustainability Impact**
+    
+    Automated tracking aligned with UN Sustainable Development Goals:
+    
+    **SDG 2: Zero Hunger**
+    - Yield increases documented
+    - Food security improvements
+    - Nutritional diversity encouraged
+    
+    **SDG 6: Clean Water**
+    - Water savings measured
+    - Irrigation efficiency tracked
+    - Groundwater protection monitored
+    
+    **SDG 8: Decent Work**
+    - Farmer income growth
+    - Youth employment in AgriTech
+    - Cooperative economic activity
+    
+    **SDG 13: Climate Action**
+    - Reduced water waste
+    - Sustainable farming practices
+    - Climate-smart agriculture adoption
+    
+    Reports generated for:
+    - PIC Madagascar funding compliance
+    - Zafy Tody impact assessment
+    - International development partners
+  </Tab>
+</Tabs>
+
+### Analytics Dashboard Features
+
+<CardGroup cols={2}>
+  <Card title="Real-Time Metrics" icon="gauge">
+    - Purchase tracking
+    - Delivery status
+    - Usage logging
+    - Outcome measurement
+  </Card>
+  
+  <Card title="Seasonal Comparisons" icon="chart-line">
+    - Year-over-year trends
+    - Input efficiency changes
+    - ROI progression
+    - Best practice adoption
+  </Card>
+  
+  <Card title="Peer Benchmarking" icon="users">
+    - Anonymous comparison with similar farmers
+    - Cooperative averages
+    - Regional performance
+    - Identify improvement areas
+  </Card>
+  
+  <Card title="Predictive Insights" icon="crystal-ball">
+    - AI-powered recommendations
+    - Seasonal planning suggestions
+    - Risk alerts (price volatility, weather)
+    - Opportunity identification
+  </Card>
+</CardGroup>
+
+## Real Functionality from Source
+
+### Integrated with Smart Irrigation
+
+Marketplace seamlessly connects with existing AgriTech solutions:
+
+```mermaid
+graph LR
+    A[Farmer Profile] --> B[Smart Irrigation Alerts]
+    B --> C[Performance Data]
+    C --> D[Marketplace Recommendations]
+    D --> E[Purchase Inputs]
+    E --> F[Updated Profile]
+    F --> B
+    
+    C --> G[Analytics Dashboard]
+    G --> H[ROI Tracking]
+    H --> I[Cooperative Reports]
+    I --> J[MAEP Compliance]
+```
+
+**Example Integration**:
+When irrigation system detects soil nutrient deficiency:
+1. Analytics flags lower-than-expected crop growth
+2. Marketplace auto-suggests relevant fertilizers
+3. Shows suppliers with stock in Alaotra-Mangoro region
+4. Calculates ROI based on expected yield recovery
+5. Offers cooperative bulk pricing if 5+ farmers need same input
+
+### Data-Driven Supplier Matching
+
+Backed by real field research and farmer insights:
+
+<AccordionGroup>
+  <Accordion title="Farmer Needs Analysis">
+    Based on 12+ farmer interviews and cooperative workshops:
+    
+    - **68% use basic Android phones** → Mobile-first marketplace design
+    - **Farmers trust agronomist recommendations** → FOFIFA verification badges
+    - **Intermittent connectivity** → Offline catalog and SMS ordering
+    - **Low literacy constraints** → Icon-based navigation, voice interface
+    - **Budget sensitivity** → Financing options displayed upfront
+  </Accordion>
+  
+  <Accordion title="Cooperative Procurement Patterns">
+    Insights from Voahirana's cooperative and pilot data:
+    
+    - **Seasonal bulk orders** (seeds pre-planting, equipment off-season)
+    - **Shared equipment** preference over individual ownership
+    - **Quality over lowest price** when cooperative validates
+    - **Local supplier preference** for delivery reliability and support
+  </Accordion>
+  
+  <Accordion title="Supplier Vetting Process">
+    Quality standards aligned with FOFIFA and MAEP:
+    
+    - Product certifications verified
+    - Customer references from other cooperatives
+    - Delivery capability to rural areas confirmed
+    - After-sales support commitments
+    - Pricing transparency requirements
+  </Accordion>
+</AccordionGroup>
+
+## Technical Implementation
+
+### Platform Architecture
+
+<CodeGroup>
+```javascript Marketplace Frontend (Bubble)
+// No-code marketplace built in Bubble
+// Integrated with existing CRM and irrigation systems
+
+// Product catalog with offline caching
+workflow: "Load Marketplace Products" {
+  data_source: Supabase.products
+  filters: [
+    location_available: user.region,
+    category: user_selected_category,
+    in_stock: true
+  ]
+  cache_duration: '24_hours'
+  offline_fallback: local_catalog
+}
+
+// Smart recommendations
+workflow: "Generate Product Recommendations" {
+  trigger: user.views_marketplace
+  ai_engine: Claude_API
+  inputs: [
+    user.farm_profile,
+    user.recent_irrigation_data,
+    seasonal_context,
+    cooperative_campaigns
+  ]
+  output: recommended_products_list
+}
+```
+
+```javascript Backend (Supabase)
+// Product catalog and order management
+CREATE TABLE marketplace_products (
+  id UUID PRIMARY KEY,
+  supplier_id UUID REFERENCES suppliers(id),
+  category TEXT, -- 'seeds', 'equipment', 'services', 'inputs'
+  name TEXT,
+  description TEXT,
+  price_individual DECIMAL,
+  price_cooperative DECIMAL, -- bulk discount
+  location_available TEXT[], -- regions
+  stock_status TEXT,
+  certification_badges TEXT[], -- 'fofifa_verified', 'organic', etc
+  financing_available BOOLEAN,
+  delivery_days INT
+);
+
+CREATE TABLE orders (
+  id UUID PRIMARY KEY,
+  farmer_id UUID REFERENCES farmers(id),
+  cooperative_id UUID REFERENCES cooperatives(id),
+  order_type TEXT, -- 'individual' or 'group'
+  products JSONB,
+  total_amount DECIMAL,
+  payment_method TEXT,
+  payment_status TEXT,
+  delivery_status TEXT,
+  created_at TIMESTAMP
+);
+
+CREATE TABLE impact_tracking (
+  id UUID PRIMARY KEY,
+  order_id UUID REFERENCES orders(id),
+  farmer_id UUID REFERENCES farmers(id),
+  input_type TEXT,
+  quantity_used DECIMAL,
+  cost DECIMAL,
+  measured_impact JSONB, -- yield change, efficiency metrics
+  roi_calculation DECIMAL,
+  created_at TIMESTAMP
+);
+```
+
+```javascript SMS Ordering (Twilio)
+// Text-based marketplace access for basic phones
+const handleMarketplaceSMS = async (message, from) => {
+  const commands = {
+    'SEEDS': () => sendSeedsCatalog(from),
+    'PUMP': () => sendPumpOptions(from),
+    'ORDER': (productCode) => createOrder(from, productCode),
+    'STATUS': () => checkOrderStatus(from),
+    'PRICE': (productCode) => getProductPrice(from, productCode)
+  };
+  
+  const [command, ...args] = message.toUpperCase().split(' ');
+  
+  if (commands[command]) {
+    await commands[command](...args);
+  } else {
+    await sendHelpMenu(from);
+  }
+};
+
+// Example: Farmer texts "SEEDS" → Receives catalog SMS
+// Then: "ORDER SEED123" → Creates order with confirmation
+```
+
+```javascript Analytics Engine (Supabase Functions)
+// ROI and impact calculation
+export async function calculateInputROI(farmerId: string, timeframe: string) {
+  // Fetch farmer's marketplace purchases
+  const purchases = await supabase
+    .from('orders')
+    .select('*, products(*)')
+    .eq('farmer_id', farmerId)
+    .gte('created_at', timeframe);
+  
+  // Fetch corresponding irrigation and yield data
+  const performance = await supabase
+    .from('plot_performance')
+    .select('*')
+    .eq('farmer_id', farmerId)
+    .gte('measured_at', timeframe);
+  
+  // Calculate ROI per input category
+  const roiAnalysis = {
+    seeds: calculateSeedROI(purchases, performance),
+    equipment: calculateEquipmentROI(purchases, performance),
+    inputs: calculateInputsROI(purchases, performance),
+    services: calculateServicesROI(purchases, performance)
+  };
+  
+  // Generate recommendations
+  const recommendations = await generateOptimizationRecommendations(
+    roiAnalysis,
+    farmerProfile
+  );
+  
+  return { roiAnalysis, recommendations };
+}
+```
+</CodeGroup>
+
+## Getting Started
+
+### For Farmers
+
+<Steps>
+  <Step title="Access Marketplace">
+    **Multiple access methods:**
+    
+    - **Mobile app**: Tap "Marketplace" in Smart Irrigation Companion app
+    - **SMS**: Text `MARKET` to marketplace hotline
+    - **Web**: Visit `fata.pro/marketplace` (cooperative laptop/kiosk)
+    - **In-person**: Visit cooperative center for assisted browsing
+  </Step>
+  
+  <Step title="Browse Solutions">
+    - Use category filters (seeds, equipment, services)
+    - View products available in your region
+    - Check cooperative bulk pricing
+    - Read ratings from other farmers
+    - Watch demo videos (where connectivity allows)
+  </Step>
+  
+  <Step title="Place Order">
+    **Individual or group:**
+    
+    - Add products to cart
+    - Select individual or join cooperative group order
+    - Choose payment method (mobile money, cooperative credit, financing)
+    - Schedule delivery
+    - Confirm via SMS
+  </Step>
+  
+  <Step title="Track & Measure">
+    - Receive delivery updates via SMS
+    - Log product usage in app
+    - System links inputs to irrigation data
+    - View ROI dashboard after harvest
+    - Share feedback to help other farmers
+  </Step>
+</Steps>
+
+### For Cooperatives
+
+<Accordion title="Enable Bulk Purchasing">
+  1. Register cooperative in marketplace portal
+  2. Add member farmers to cooperative account
+  3. Set up cooperative credit facility (optional)
+  4. Configure group order approval workflow
+  5. Schedule seasonal planning sessions with members
+</Accordion>
+
+<Accordion title="Manage Shared Resources">
+  - Add cooperative-owned equipment to inventory
+  - Set up usage calendar and booking system
+  - Track maintenance and costs
+  - Allocate costs across member farmers
+  - Generate utilization reports
+</Accordion>
+
+<Accordion title="Access Analytics">
+  Cooperative dashboard shows:
+  - Aggregate purchasing power and savings
+  - Member performance benchmarks
+  - Resource utilization rates
+  - Collective selling opportunities
+  - Impact metrics for donors/MAEP
+</Accordion>
+
+### For Suppliers
+
+<Steps>
+  <Step title="Apply to Join">
+    Submit application with:
+    - Business registration documents
+    - Product certifications
+    - Customer references (preferably cooperatives)
+    - Delivery capability details
+    - Pricing structure (individual & bulk)
+  </Step>
+  
+  <Step title="Verification Process">
+    FOFIFA and Fataplus team reviews:
+    - Quality standards compliance
+    - Delivery reliability
+    - Customer service capability
+    - Financial stability
+    
+    Approval within 2-3 weeks
+  </Step>
+  
+  <Step title="Create Listings">
+    - Add products with detailed descriptions
+    - Upload photos and demo videos
+    - Set pricing (individual vs cooperative bulk)
+    - Define delivery zones and timelines
+    - Specify financing options if offered
+  </Step>
+  
+  <Step title="Fulfill & Grow">
+    - Receive orders via dashboard
+    - Coordinate delivery with cooperatives
+    - Provide after-sales support
+    - Gather customer ratings
+    - Access performance analytics
+  </Step>
+</Steps>
+
+## Support & Resources
+
+<CardGroup cols={2}>
+  <Card title="Marketplace Help" icon="circle-question">
+    SMS **MARKET HELP** for assistance
+    
+    Or contact via cooperative coordinator
+  </Card>
+  
+  <Card title="Order Support" icon="box">
+    Track orders, delivery issues, payments
+    
+    Hotline: Available via SMS/WhatsApp
+  </Card>
+  
+  <Card title="Supplier Relations" icon="handshake">
+    Report issues, request products, suggest improvements
+    
+    Cooperative advocates available
+  </Card>
+  
+  <Card title="Analytics Training" icon="chart-line">
+    Learn to use ROI dashboards
+    
+    Monthly cooperative workshops
+  </Card>
+</CardGroup>
+
+---
+
+<Note>
+  The AgriTech Marketplace is integrated with Smart Irrigation data to provide personalized recommendations and measure real impact. All purchases contribute to your cooperative's analytics and help optimize resource allocation across the farming community.
+</Note>

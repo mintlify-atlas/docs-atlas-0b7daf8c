@@ -1,0 +1,647 @@
+---
+title: 'Brand Management'
+description: 'Manage tenant-specific brand identity and design assets'
+icon: 'palette'
+---
+
+## Overview
+
+Fataplus supports multi-tenant brand management, allowing each client project to maintain its unique visual identity while leveraging the shared design system infrastructure. Brand assets are stored in Cloudflare R2 and synchronized across all tenant touchpoints.
+
+<Info>
+Brand management enables agencies to deliver fully white-labeled experiences for their clients while maintaining central design system consistency.
+</Info>
+
+## Multi-Tenant Architecture
+
+### Tenant Isolation
+
+Each tenant gets its own subdomain and isolated brand configuration:
+
+```mermaid
+graph TB
+    A[fata.plus - Main Site] --> B[Shared Design System]
+    B --> C[tenant-a.fata.plus]
+    B --> D[tenant-b.fata.plus]
+    B --> E[tenant-c.fata.plus]
+    
+    F[R2 Bucket] --> G[tenant-a/branding/]
+    F --> H[tenant-b/branding/]
+    F --> I[tenant-c/branding/]
+    
+    C --> G
+    D --> H
+    E --> I
+```
+
+### Tenant Configuration
+
+<CodeGroup>
+```typescript src/config/tenants.ts
+export interface TenantBrandConfig {
+  id: string;
+  name: string;
+  subdomain: string;
+  branding: {
+    logo: {
+      primary: string;      // URL to primary logo
+      secondary?: string;   // Optional secondary/dark logo
+      favicon: string;      // Favicon URL
+    };
+    colors: {
+      primary: string;      // Main brand color (hex)
+      secondary?: string;   // Secondary brand color
+      accent?: string;      // Accent color for CTAs
+    };
+    typography: {
+      fontFamily?: string;  // Custom font (Google Fonts)
+      headingFont?: string; // Optional heading font
+    };
+    assets: {
+      heroImage?: string;
+      backgroundPattern?: string;
+      illustrations?: string[];
+    };
+  };
+  domain?: string;         // Optional custom domain
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Example tenant configuration
+export const tenants: Record<string, TenantBrandConfig> = {
+  'agritech-demo': {
+    id: 'agritech-demo',
+    name: 'AgriTech Solutions',
+    subdomain: 'agritech-demo',
+    branding: {
+      logo: {
+        primary: 'https://assets.fata.plus/agritech-demo/logo.svg',
+        favicon: 'https://assets.fata.plus/agritech-demo/favicon.ico',
+      },
+      colors: {
+        primary: '#18CF4C',
+        secondary: '#27ae60',
+        accent: '#3498db',
+      },
+      typography: {
+        fontFamily: 'Inter',
+      },
+    },
+    createdAt: '2026-01-15T10:00:00Z',
+    updatedAt: '2026-03-03T10:00:00Z',
+  },
+};
+```
+
+```typescript Backend Collection Schema
+// From config.ts - Multi-tenant client management
+const clientsCollection = {
+  schema: {
+    id: "string",
+    name: "string",
+    email: "string",
+    projects: "array",
+    created_at: "datetime",
+    updated_at: "datetime",
+  },
+  permissions: {
+    read: ["admin", "client"],
+    write: ["admin"],
+  },
+};
+
+const projectsCollection = {
+  schema: {
+    id: "string",
+    client_id: "string",
+    title: "string",
+    description: "text",
+    status: "string", // pending, active, completed
+    category: "string", // agri-tech, design, consulting
+    requirements: "json",
+    created_at: "datetime",
+    updated_at: "datetime",
+  },
+  permissions: {
+    read: ["admin", "client"],
+    write: ["admin", "client"],
+  },
+};
+```
+</CodeGroup>
+
+## Logo and Assets Management
+
+### Uploading Brand Assets
+
+Tenants can upload their brand assets through the admin interface or API:
+
+<Steps>
+  <Step title="Access Brand Settings">
+    Navigate to your tenant dashboard at `https://[tenant].fata.plus/admin/branding`
+  </Step>
+  
+  <Step title="Upload Logo Files">
+    Upload your logo in multiple formats:
+    - **Primary Logo** (SVG preferred, PNG acceptable)
+    - **Dark Mode Logo** (optional, for dark backgrounds)
+    - **Favicon** (32x32 PNG or ICO)
+    - **App Icon** (512x512 PNG for PWA)
+  </Step>
+  
+  <Step title="Configure Asset URLs">
+    Assets are automatically uploaded to R2 and URLs are generated:
+    ```
+    https://assets.fata.plus/[tenant-id]/logo-primary.svg
+    https://assets.fata.plus/[tenant-id]/logo-dark.svg
+    https://assets.fata.plus/[tenant-id]/favicon.ico
+    ```
+  </Step>
+</Steps>
+
+### R2 Storage Configuration
+
+<CodeGroup>
+```toml wrangler.toml
+# R2 Buckets for tenant assets
+[[r2_buckets]]
+binding = "TENANT_ASSETS"
+bucket_name = "fataplus-tenant-assets"
+preview_bucket_name = "fataplus-tenant-assets-preview"
+
+[[r2_buckets]]
+binding = "DESIGN_ASSETS"
+bucket_name = "fataplus-design-assets"
+```
+
+```typescript src/api/brand/upload.ts
+import type { Env } from '../types';
+
+export async function uploadBrandAsset(
+  env: Env,
+  tenantId: string,
+  file: File,
+  assetType: 'logo' | 'favicon' | 'hero' | 'background'
+) {
+  // Validate file
+  const allowedTypes = ['image/svg+xml', 'image/png', 'image/jpeg'];
+  if (!allowedTypes.includes(file.type)) {
+    throw new Error('Invalid file type');
+  }
+  
+  // Generate key
+  const extension = file.name.split('.').pop();
+  const key = `${tenantId}/branding/${assetType}.${extension}`;
+  
+  // Upload to R2
+  await env.TENANT_ASSETS.put(key, file.stream(), {
+    httpMetadata: {
+      contentType: file.type,
+      cacheControl: 'public, max-age=31536000',
+    },
+    customMetadata: {
+      tenantId,
+      assetType,
+      uploadedAt: new Date().toISOString(),
+    },
+  });
+  
+  // Return public URL
+  return `https://assets.fata.plus/${key}`;
+}
+```
+</CodeGroup>
+
+## Color Management
+
+### Brand Color Customization
+
+Tenants can customize their brand colors while maintaining design system consistency:
+
+<CodeGroup>
+```typescript src/utils/theme-generator.ts
+export function generateTenantTheme(brandColors: {
+  primary: string;
+  secondary?: string;
+  accent?: string;
+}) {
+  return `
+    :root {
+      /* Tenant Brand Colors */
+      --tenant-primary: ${brandColors.primary};
+      --tenant-primary-light: ${lighten(brandColors.primary, 10)};
+      --tenant-primary-dark: ${darken(brandColors.primary, 10)};
+      
+      ${brandColors.secondary ? `
+        --tenant-secondary: ${brandColors.secondary};
+      ` : ''}
+      
+      ${brandColors.accent ? `
+        --tenant-accent: ${brandColors.accent};
+      ` : ''}
+      
+      /* Override design system tokens */
+      --primary-green: var(--tenant-primary);
+      --primary-green-light: var(--tenant-primary-light);
+      --primary-green-dark: var(--tenant-primary-dark);
+    }
+  `;
+}
+
+// Color manipulation utilities
+function lighten(hex: string, percent: number): string {
+  // Convert hex to RGB
+  const num = parseInt(hex.replace('#', ''), 16);
+  const r = (num >> 16) + Math.round(2.55 * percent);
+  const g = ((num >> 8) & 0x00FF) + Math.round(2.55 * percent);
+  const b = (num & 0x0000FF) + Math.round(2.55 * percent);
+  
+  return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+}
+
+function darken(hex: string, percent: number): string {
+  return lighten(hex, -percent);
+}
+```
+
+```astro src/layouts/TenantLayout.astro
+---
+import { tenants } from '@/config/tenants';
+
+const { tenant } = Astro.props;
+const config = tenants[tenant];
+const themeStyles = generateTenantTheme(config.branding.colors);
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{config.name}</title>
+    <link rel="icon" href={config.branding.logo.favicon} />
+    
+    <!-- Tenant-specific theme -->
+    <style set:html={themeStyles} />
+    
+    <!-- Custom fonts -->
+    {config.branding.typography.fontFamily && (
+      <link 
+        href={`https://fonts.googleapis.com/css2?family=${config.branding.typography.fontFamily}:wght@300;400;500;600;700&display=swap`}
+        rel="stylesheet"
+      />
+    )}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+```
+</CodeGroup>
+
+### Color Accessibility
+
+The system automatically validates color contrast ratios:
+
+<CodeGroup>
+```typescript src/utils/accessibility.ts
+export function checkContrastRatio(
+  foreground: string,
+  background: string
+): { ratio: number; passes: boolean; level: 'AAA' | 'AA' | 'fail' } {
+  const fgLuminance = getRelativeLuminance(foreground);
+  const bgLuminance = getRelativeLuminance(background);
+  
+  const ratio = (Math.max(fgLuminance, bgLuminance) + 0.05) /
+                (Math.min(fgLuminance, bgLuminance) + 0.05);
+  
+  return {
+    ratio,
+    passes: ratio >= 4.5,
+    level: ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : 'fail',
+  };
+}
+
+function getRelativeLuminance(hex: string): number {
+  const rgb = hex.match(/\w\w/g)?.map(x => parseInt(x, 16) / 255) || [0, 0, 0];
+  const [r, g, b] = rgb.map(val => {
+    return val <= 0.03928 ? val / 12.92 : Math.pow((val + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+```
+</CodeGroup>
+
+<Warning>
+All brand colors are automatically validated for WCAG 2.1 AA compliance. If your colors don't meet accessibility standards, the system will suggest adjustments.
+</Warning>
+
+## Typography Customization
+
+### Custom Font Integration
+
+Tenants can use Google Fonts or upload custom fonts:
+
+<CodeGroup>
+```typescript Google Fonts Integration
+export async function loadGoogleFont(fontFamily: string) {
+  const fontUrl = `https://fonts.googleapis.com/css2?family=${
+    fontFamily.replace(' ', '+')
+  }:wght@300;400;500;600;700;800&display=swap`;
+  
+  return `
+    <link href="${fontUrl}" rel="stylesheet" />
+    <style>
+      :root {
+        --font-sans: '${fontFamily}', -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      body {
+        font-family: var(--font-sans);
+      }
+    </style>
+  `;
+}
+```
+
+```typescript Custom Font Upload
+export async function uploadCustomFont(
+  env: Env,
+  tenantId: string,
+  fontFile: File,
+  fontName: string
+) {
+  // Validate font file
+  const allowedFormats = ['font/woff2', 'font/woff', 'font/ttf'];
+  if (!allowedFormats.includes(fontFile.type)) {
+    throw new Error('Invalid font format. Use WOFF2, WOFF, or TTF');
+  }
+  
+  // Upload to R2
+  const key = `${tenantId}/fonts/${fontName}.${fontFile.name.split('.').pop()}`;
+  await env.TENANT_ASSETS.put(key, fontFile.stream(), {
+    httpMetadata: {
+      contentType: fontFile.type,
+      cacheControl: 'public, max-age=31536000',
+    },
+  });
+  
+  // Generate @font-face CSS
+  return `
+    @font-face {
+      font-family: '${fontName}';
+      src: url('https://assets.fata.plus/${key}') format('woff2');
+      font-weight: 100 900;
+      font-display: swap;
+    }
+  `;
+}
+```
+</CodeGroup>
+
+## Design Assets Storage
+
+### Asset Organization
+
+Tenant assets are organized in a structured hierarchy:
+
+```
+fataplus-tenant-assets/
+├── tenant-a/
+│   ├── branding/
+│   │   ├── logo-primary.svg
+│   │   ├── logo-dark.svg
+│   │   ├── favicon.ico
+│   │   └── app-icon.png
+│   ├── fonts/
+│   │   ├── custom-font.woff2
+│   │   └── custom-font.woff
+│   ├── images/
+│   │   ├── hero-background.jpg
+│   │   ├── pattern.svg
+│   │   └── illustrations/
+│   └── documents/
+│       ├── brand-guidelines.pdf
+│       └── style-guide.pdf
+├── tenant-b/
+│   └── ...
+└── shared/
+    └── default-assets/
+```
+
+### Asset Delivery
+
+Assets are served through Cloudflare's global CDN with optimized caching:
+
+<CodeGroup>
+```typescript src/api/assets/[tenant]/[...path].ts
+export async function onRequest(
+  context: EventContext<Env, any, any>
+) {
+  const { tenant, path } = context.params;
+  const assetKey = `${tenant}/${path}`;
+  
+  // Try to get from R2
+  const object = await context.env.TENANT_ASSETS.get(assetKey);
+  
+  if (!object) {
+    return new Response('Asset not found', { status: 404 });
+  }
+  
+  // Return with proper headers
+  return new Response(object.body, {
+    headers: {
+      'Content-Type': object.httpMetadata.contentType || 'application/octet-stream',
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      'ETag': object.etag,
+      'Access-Control-Allow-Origin': '*',
+    },
+  });
+}
+```
+</CodeGroup>
+
+### Image Optimization
+
+Automatic image optimization for faster loading:
+
+<CodeGroup>
+```typescript src/utils/image-optimization.ts
+export async function optimizeImage(
+  imageBuffer: ArrayBuffer,
+  options: {
+    width?: number;
+    height?: number;
+    quality?: number;
+    format?: 'webp' | 'avif' | 'jpeg' | 'png';
+  } = {}
+) {
+  // Use Cloudflare Images or external service
+  const optimized = await fetch('https://api.cloudflare.com/client/v4/images/v1', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${process.env.CLOUDFLARE_API_KEY}`,
+    },
+    body: new FormData({
+      file: new Blob([imageBuffer]),
+      ...options,
+    }),
+  });
+  
+  return optimized;
+}
+```
+</CodeGroup>
+
+## Tenant Routing
+
+### Subdomain-based Routing
+
+Fataplus uses subdomain routing to isolate tenant experiences:
+
+<CodeGroup>
+```typescript middleware.ts
+export async function onRequest(
+  context: EventContext<Env, any, any>
+) {
+  const url = new URL(context.request.url);
+  const hostname = url.hostname;
+  
+  // Extract tenant from subdomain
+  // Format: [tenant].fata.plus or custom domain
+  const parts = hostname.split('.');
+  let tenant: string | null = null;
+  
+  if (hostname.endsWith('.fata.plus') && parts.length > 2) {
+    tenant = parts[0];
+  } else if (hostname !== 'fata.plus') {
+    // Check if custom domain is mapped to a tenant
+    tenant = await lookupCustomDomain(context.env, hostname);
+  }
+  
+  if (tenant) {
+    // Load tenant configuration
+    const config = await getTenantConfig(context.env, tenant);
+    
+    // Add to context
+    context.data.tenant = tenant;
+    context.data.tenantConfig = config;
+  }
+  
+  return context.next();
+}
+```
+
+```typescript Custom Domain Mapping
+export async function mapCustomDomain(
+  env: Env,
+  domain: string,
+  tenantId: string
+) {
+  // Store mapping in D1
+  await env.DB.prepare(`
+    INSERT INTO custom_domains (domain, tenant_id, verified_at)
+    VALUES (?, ?, ?)
+  `).bind(domain, tenantId, new Date().toISOString()).run();
+  
+  // Configure Cloudflare DNS
+  await configureDNS(domain, tenantId);
+  
+  return { domain, tenantId, status: 'pending_verification' };
+}
+```
+</CodeGroup>
+
+## Branding API
+
+### Retrieve Tenant Branding
+
+<CodeGroup>
+```bash GET Request
+curl -X GET https://bknd.fata.plus/api/tenants/agritech-demo/branding \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+```json Response
+{
+  "tenantId": "agritech-demo",
+  "name": "AgriTech Solutions",
+  "branding": {
+    "logo": {
+      "primary": "https://assets.fata.plus/agritech-demo/logo.svg",
+      "favicon": "https://assets.fata.plus/agritech-demo/favicon.ico"
+    },
+    "colors": {
+      "primary": "#18CF4C",
+      "secondary": "#27ae60",
+      "accent": "#3498db"
+    },
+    "typography": {
+      "fontFamily": "Inter"
+    }
+  },
+  "updatedAt": "2026-03-03T10:00:00Z"
+}
+```
+</CodeGroup>
+
+### Update Tenant Branding
+
+<CodeGroup>
+```bash PATCH Request
+curl -X PATCH https://bknd.fata.plus/api/tenants/agritech-demo/branding \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "colors": {
+      "primary": "#2ecc71",
+      "accent": "#e74c3c"
+    }
+  }'
+```
+
+```typescript TypeScript SDK
+import { FataplusClient } from '@fataplus/sdk';
+
+const client = new FataplusClient({
+  apiKey: process.env.FATAPLUS_API_KEY,
+});
+
+await client.tenants.updateBranding('agritech-demo', {
+  colors: {
+    primary: '#2ecc71',
+    accent: '#e74c3c',
+  },
+});
+```
+</CodeGroup>
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Consistent Branding" icon="palette">
+    Maintain brand consistency across all touchpoints by using the centralized brand configuration
+  </Card>
+  
+  <Card title="Asset Optimization" icon="gauge-high">
+    Always optimize images and use appropriate formats (SVG for logos, WebP for photos)
+  </Card>
+  
+  <Card title="Accessibility First" icon="universal-access">
+    Validate all color combinations for WCAG compliance before deployment
+  </Card>
+  
+  <Card title="Performance" icon="rocket">
+    Leverage R2 and CDN caching to ensure fast asset delivery globally
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Figma Integration" href="./figma-integration" icon="figma">
+    Connect Figma designs to automatically sync brand assets
+  </Card>
+  
+  <Card title="UI Components" href="./components" icon="grid-2">
+    Apply your branding to the component library
+  </Card>
+</CardGroup>

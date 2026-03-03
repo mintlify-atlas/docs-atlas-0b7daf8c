@@ -1,0 +1,189 @@
+---
+title: 'Projects API'
+description: 'Manage projects for clients across all tenants'
+---
+
+The Projects API enables you to create and manage projects for your clients. Each project can be categorized by type (AgriTech, design, consulting) and tracks requirements, status, and client association.
+
+## List Projects
+
+<RequestExample>
+```bash cURL
+curl -X GET "https://bknd.fata.plus/api/projects" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json"
+```
+</RequestExample>
+
+Retrieves all projects for the authenticated tenant.
+
+**Endpoint**: `GET /api/projects`
+
+### Query Parameters
+
+<ParamField query="client_id" type="string">
+  Filter projects by client ID
+</ParamField>
+
+<ParamField query="status" type="string">
+  Filter by project status: `pending`, `active`, or `completed`
+</ParamField>
+
+<ParamField query="category" type="string">
+  Filter by category: `agri-tech`, `design`, or `consulting`
+</ParamField>
+
+### Response
+
+<ResponseField name="data" type="array">
+  Array of project objects
+  
+  <Expandable title="Project Object">
+    <ResponseField name="id" type="string">
+      Unique project identifier
+    </ResponseField>
+    
+    <ResponseField name="client_id" type="string">
+      ID of the client who owns this project
+    </ResponseField>
+    
+    <ResponseField name="title" type="string">
+      Project title
+    </ResponseField>
+    
+    <ResponseField name="description" type="text">
+      Detailed project description
+    </ResponseField>
+    
+    <ResponseField name="status" type="string">
+      Current status: `pending`, `active`, or `completed`
+    </ResponseField>
+    
+    <ResponseField name="category" type="string">
+      Project category: `agri-tech`, `design`, or `consulting`
+    </ResponseField>
+    
+    <ResponseField name="requirements" type="json">
+      Project requirements and specifications in JSON format
+    </ResponseField>
+    
+    <ResponseField name="created_at" type="datetime">
+      Project creation timestamp
+    </ResponseField>
+    
+    <ResponseField name="updated_at" type="datetime">
+      Last update timestamp
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseExample>
+```json Response
+{
+  "data": [
+    {
+      "id": "proj_abc123",
+      "client_id": "client_xyz789",
+      "title": "Smart Irrigation System",
+      "description": "IoT-based irrigation management for rice farms",
+      "status": "active",
+      "category": "agri-tech",
+      "requirements": {
+        "farm_size": "5 hectares",
+        "crop_type": "rice",
+        "sensors": ["soil_moisture", "weather"]
+      },
+      "created_at": "2026-03-01T10:30:00Z",
+      "updated_at": "2026-03-02T14:20:00Z"
+    }
+  ]
+}
+```
+</ResponseExample>
+
+## Create Project
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://bknd.fata.plus/api/projects" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "client_id": "client_xyz789",
+    "title": "Smart Irrigation System",
+    "description": "IoT-based irrigation management",
+    "status": "pending",
+    "category": "agri-tech",
+    "requirements": {
+      "farm_size": "5 hectares",
+      "crop_type": "rice"
+    }
+  }'
+```
+</RequestExample>
+
+Creates a new project for a client.
+
+**Endpoint**: `POST /api/projects`
+
+### Request Body
+
+<ParamField body="client_id" type="string" required>
+  ID of the client who owns this project
+</ParamField>
+
+<ParamField body="title" type="string" required>
+  Project title
+</ParamField>
+
+<ParamField body="description" type="text" required>
+  Detailed project description
+</ParamField>
+
+<ParamField body="status" type="string" default="pending">
+  Initial status: `pending`, `active`, or `completed`
+</ParamField>
+
+<ParamField body="category" type="string" required>
+  Project category: `agri-tech`, `design`, or `consulting`
+</ParamField>
+
+<ParamField body="requirements" type="json">
+  Project requirements and specifications in JSON format
+</ParamField>
+
+### Response
+
+<ResponseField name="data" type="object">
+  The created project object with all fields including generated `id`, `created_at`, and `updated_at`
+</ResponseField>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "proj_abc123",
+    "client_id": "client_xyz789",
+    "title": "Smart Irrigation System",
+    "description": "IoT-based irrigation management",
+    "status": "pending",
+    "category": "agri-tech",
+    "requirements": {
+      "farm_size": "5 hectares",
+      "crop_type": "rice"
+    },
+    "created_at": "2026-03-03T09:15:00Z",
+    "updated_at": "2026-03-03T09:15:00Z"
+  }
+}
+```
+</ResponseExample>
+
+## Permissions
+
+Project access is controlled by role-based permissions:
+
+- **Read**: `admin`, `client` - Both admins and clients can view projects
+- **Write**: `admin`, `client` - Both admins and clients can create and update projects
+
+Clients can only access their own projects through tenant isolation.
